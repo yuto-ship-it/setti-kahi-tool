@@ -373,9 +373,8 @@ function getTableDataForAngle(inputAngle) {
 }
 
 async function judgeInstallation() {
-  // x1 は 0 に固定、y1 は入力値から取得するように変更（あるいは固定値なら調整）
   const x1 = 0;
-  const y1 = getNumber("y1"); // ※もしHTML側にy1の入力欄がある場合。固定の場合は固定値に設定してください
+  const y1 = 0; // 常に0固定
   const z1 = getNumber("z1");
 
   const x2 = getNumber("x2");
@@ -453,13 +452,13 @@ async function judgeInstallation() {
   // --- 設置可否の条件判定 ---
   let judgement = "設置可能";
 
-  // ■設置不可の条件①: レンジフード排気口位置のY座標とRH側のY座標の差が100未満の場合
+  // ■設置不可の条件①: レンジフード排気口位置のY座標と排気ダクト接続位置のY座標の差が100未満の場合
   if (yDiff < 100) {
     judgement = "設置不可";
   }
 
-  // ■設置不可の条件②: 排気口側のY座標の値が100以下の場合
-  if (y1 <= 100) {
+  // ■設置不可の条件②: 排気ダクト接続位置のY座標の値が100以下の場合
+  if (y2 <= 100) {
     judgement = "設置不可";
   }
 
