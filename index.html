@@ -82,6 +82,12 @@ select {
   font-size: 15px;
 }
 
+input:read-only {
+  background: #e0e0e0;
+  color: #555;
+  cursor: not-allowed;
+}
+
 button {
   width: 100%;
   padding: 13px;
@@ -186,12 +192,12 @@ button:disabled {
 
       <div class="input-row">
         <label for="x1">基準点からの幅（X座標）</label>
-        <input id="x1" type="number" step="any" placeholder="mm">
+        <input id="x1" type="number" value="0" readonly>
       </div>
 
       <div class="input-row">
         <label for="y1">基準点からの高さ（Y座標）</label>
-        <input id="y1" type="number" step="any" placeholder="mm">
+        <input id="y1" type="number" value="0" readonly>
       </div>
 
       <div class="input-row">
@@ -367,8 +373,9 @@ function getTableDataForAngle(inputAngle) {
 }
 
 async function judgeInstallation() {
-  const x1 = getNumber("x1");
-  const y1 = getNumber("y1");
+  // x1, y1 は 0 に固定
+  const x1 = 0;
+  const y1 = 0;
   const z1 = getNumber("z1");
 
   const x2 = getNumber("x2");
@@ -391,7 +398,7 @@ async function judgeInstallation() {
     document.getElementById("judgeButton");
 
   const coordinates = [
-    x1, y1, z1, x2, y2, z2
+    z1, x2, y2, z2
   ];
 
   if (
@@ -408,10 +415,10 @@ async function judgeInstallation() {
   }
 
   // --- 幾何学計算 ---
-  // 1. Y座標の差
+  // 1. Y座標の差 (y1は0なので実質 |0 - y2| = |y2|)
   const yDiff = Math.abs(y1 - y2);
 
-  // 2. 排気口の点からZ軸からの角度（度数法）を算出
+  // 2. 排気口の点からZ軸からの角度（度数法）を算出 (x1=0, y1=0 のため rxy=0 となります)
   const rxy = Math.sqrt(x1 ** 2 + y1 ** 2);
   const angleRad = Math.atan2(rxy, Math.abs(z1));
   const angleDeg = angleRad * (180 / Math.PI);
