@@ -57,14 +57,9 @@ h1 {
 .guide-image {
   display: block;
   width: 100%;
-  height: 120px;
-  background: #eaeaea;
+  height: auto;
   border: 1px solid #ccc;
   border-radius: 6px;
-  text-align: center;
-  line-height: 120px;
-  color: #666;
-  font-size: 13px;
 }
 
 .input-row {
@@ -85,12 +80,6 @@ select {
   border: 1px solid #aaa;
   border-radius: 4px;
   font-size: 15px;
-}
-
-input:read-only {
-  background: #e0e0e0;
-  color: #555;
-  cursor: not-allowed;
 }
 
 button {
@@ -197,12 +186,12 @@ button:disabled {
 
       <div class="input-row">
         <label for="x1">基準点からの幅（X座標）</label>
-        <input id="x1" type="number" value="0" readonly>
+        <input id="x1" type="number" step="any" placeholder="mm" value="0">
       </div>
 
       <div class="input-row">
         <label for="y1">基準点からの高さ（Y座標）</label>
-        <input id="y1" type="number" value="0" readonly>
+        <input id="y1" type="number" step="any" placeholder="mm" value="0">
       </div>
 
       <div class="input-row">
@@ -224,7 +213,11 @@ button:disabled {
     </div>
 
     <div class="image-area">
-      <div class="guide-image">排気口位置図面</div>
+      <img
+        src="排気口位置.png"
+        alt="レンジフード排気口位置の説明図"
+        class="guide-image"
+      >
     </div>
   </div>
 </div>
@@ -264,7 +257,11 @@ button:disabled {
     </div>
 
     <div class="image-area">
-      <div class="guide-image">ダクト接続位置図面</div>
+      <img
+        src="ダクト接続位置.png"
+        alt="排気ダクト接続位置の説明図"
+        class="guide-image"
+      >
     </div>
   </div>
 </div>
@@ -382,8 +379,8 @@ function getTableDataForAngle(inputAngle) {
 }
 
 async function judgeInstallation() {
-  const x1 = 0;
-  const y1 = 0;
+  const x1 = getNumber("x1");
+  const y1 = getNumber("y1");
   const z1 = getNumber("z1");
 
   const x2 = getNumber("x2");
@@ -397,7 +394,7 @@ async function judgeInstallation() {
   const saveStatus = document.getElementById("saveStatus");
   const judgeButton = document.getElementById("judgeButton");
 
-  const coordinates = [z1, x2, y2, z2];
+  const coordinates = [x1, y1, z1, x2, y2, z2];
 
   if (
     coordinates.some(value => !Number.isFinite(value)) ||
@@ -411,23 +408,25 @@ async function judgeInstallation() {
 
   const yDiff = Math.abs(y1 - y2);
 
-  // --- 角度算出処理 ---
+  // --- 角度算出処理（相対的なXの差分に基づくマッピング） ---
+  const xDiff = Math.abs(x2 - x1);
   let angleDeg = 0.00;
-  const exactMatch = MAPPED_DATA.find(d => d.x === x2);
+  
+  const exactMatch = MAPPED_DATA.find(d => d.x === xDiff);
   if (exactMatch) {
     angleDeg = exactMatch.angle;
-  } else if (x2 <= 0) {
+  } else if (xDiff <= 0) {
     angleDeg = 0.00;
-  } else if (x2 >= 245) {
+  } else if (xDiff >= 245) {
     angleDeg = 60.52;
   } else {
     for (let i = 0; i < MAPPED_DATA.length - 1; i++) {
-      if (x2 > MAPPED_DATA[i].x && x2 < MAPPED_DATA[i+1].x) {
+      if (xDiff > MAPPED_DATA[i].x && xDiff < MAPPED_DATA[i+1].x) {
         const xLow = MAPPED_DATA[i].x;
         const xHigh = MAPPED_DATA[i+1].x;
         const aLow = MAPPED_DATA[i].angle;
         const aHigh = MAPPED_DATA[i+1].angle;
-        angleDeg = aLow + (aHigh - aLow) * (x2 - xLow) / (xHigh - xLow);
+        angleDeg = aLow + (aHigh - aLow) * (xDiff - xLow) / (xHigh - xLow);
         break;
       }
     }
@@ -479,7 +478,8 @@ async function judgeInstallation() {
       ? "possible"
       : "impossible";
 
-  result.textContent = `${judgement} (角度: ${angleDeg.toFixed(2)}° / 基準面積: ${standardArea} / 実測面積: ${actualAreaMm2.toFixed(2)} mm²)`;
+  // 結果表示から角度や面積の数値を削除し、判定結果のみを表示
+  result.textContent = judgement;
 
   const data = {
     x1,
