@@ -287,7 +287,6 @@ button:disabled {
 <div id="saveStatus"></div>
 
 <script>
-// ゆーとさんにいただいた「Z軸からの角度と面積の対応表データ」
 const ANGLE_AREA_TABLE = [
   { angle: 0.00, area: 25925 },
   { angle: 1.68, area: 25925 },
@@ -299,7 +298,7 @@ const ANGLE_AREA_TABLE = [
   { angle: 11.68, area: 25500 },
   { angle: 13.32, area: 25500 },
   { angle: 14.93, area: 25500 },
-  { angle: 16.54, area: 25500 },
+  { angle: 16.54, area: 25500 }, // ← ゆーとさんご指摘の16.54° (基準面積 25,500)
   { angle: 18.13, area: 25075 },
   { angle: 19.70, area: 25075 },
   { angle: 21.25, area: 25075 },
@@ -338,19 +337,16 @@ const ANGLE_AREA_TABLE = [
   { angle: 58.50, area: 10625 },
   { angle: 59.20, area: 9775 },
   { angle: 59.87, area: 8925 },
-  { angle: 60.52, area: 8925 ]
+  { angle: 60.52, area: 8925 }
 ];
 
-const API_URL =
-  "ここに/execで終わるURLを貼り付け";
+const API_URL = "ここに/execで終わるURLを貼り付け";
 
 function getNumber(id) {
-  return Number(
-    document.getElementById(id).value
-  );
+  const val = document.getElementById(id).value;
+  return val === "" ? NaN : Number(val);
 }
 
-// 入力された角度がどの範囲（間）にあるかを判定し、該当するテーブルデータを取得する関数
 function getTableDataForAngle(inputAngle) {
   if (inputAngle <= ANGLE_AREA_TABLE[0].angle) {
     return ANGLE_AREA_TABLE[0];
@@ -374,66 +370,55 @@ function getTableDataForAngle(inputAngle) {
 
 async function judgeInstallation() {
   const x1 = 0;
-  const y1 = 0; // 常に0固定
+  const y1 = 0;
   const z1 = getNumber("z1");
 
   const x2 = getNumber("x2");
   const y2 = getNumber("y2");
   const z2 = getNumber("z2");
 
-  const direction1 =
-    document.getElementById("direction1").value;
+  const direction1 = document.getElementById("direction1").value;
+  const direction2 = document.getElementById("direction2").value;
 
-  const direction2 =
-    document.getElementById("direction2").value;
+  const result = document.getElementById("result");
+  const saveStatus = document.getElementById("saveStatus");
+  const judgeButton = document.getElementById("judgeButton");
 
-  const result =
-    document.getElementById("result");
-
-  const saveStatus =
-    document.getElementById("saveStatus");
-
-  const judgeButton =
-    document.getElementById("judgeButton");
-
-  const coordinates = [
-    z1, x2, y2, z2
-  ];
+  const coordinates = [z1, x2, y2, z2];
 
   if (
-    coordinates.some(
-      value => !Number.isFinite(value)
-    ) ||
+    coordinates.some(value => !Number.isFinite(value)) ||
     direction1 === "" ||
     direction2 === ""
   ) {
     result.className = "error";
-    result.textContent =
-      "数値と向きをすべて入力してください";
+    result.textContent = "すべての座標数値と向きを入力してください";
     return;
   }
 
   // --- 幾何学計算 ---
-  // 1. Y座標の差
   const yDiff = Math.abs(y1 - y2);
 
-  // 2. 排気口の点からZ軸からの角度（度数法）を小数点以下まで算出
-  const rxy = Math.sqrt(x1 ** 2 + y1 ** 2);
-  const angleRad = Math.atan2(rxy, Math.abs(z1));
-  const angleDeg = angleRad * (180 / Math.PI);
-
-  // 3. テーブルから該当する角度の「基準面積データ」を取得
-  const tableData = getTableDataForAngle(angleDeg);
-  const standardArea = tableData.area; // テーブル側の基準面積
-
-  // 4. 正しい3点に基づく実際の面積の計算
-  const p3x = x1;
-  const p3y = 0;
-  const p3z = 0;
-
+  // ベクトル計算から正確なZ軸からの傾き（角度）を算出するよう修正
   const v1x = x2 - x1;
   const v1y = y2 - y1;
   const v1z = z2 - z1;
+  const v1Len = Math.sqrt(v1x**2 + v1y**2 + v1z**2);
+
+  let angleDeg = 0;
+  if (v1Len > 0) {
+    // Z軸方向ベクトル(0, 0, 1)とのなす角を計算
+    const cosTheta = Math.abs(v1z) / v1Len;
+    const angleRad = Math.acos(Math.min(Math.max(cosTheta, -1), 1));
+    angleDeg = angleRad * (180 / Math.PI);
+  }
+
+  const tableData = getTableDataForAngle(angleDeg);
+  const standardArea = tableData.area;
+
+  const p3x = x1;
+  const p3y = 0;
+  const p3z = 0;
 
   const v2x = p3x - x1;
   const v2y = p3y - y1;
@@ -452,28 +437,24 @@ async function judgeInstallation() {
   // --- 設置可否の条件判定 ---
   let judgement = "設置可能";
 
-  // ■設置不可の条件①: レンジフード排気口位置のY座標と排気ダクト接続位置のY座標の差が100未満の場合
   if (yDiff < 100) {
     judgement = "設置不可";
   }
 
-  // ■設置不可の条件②: 排気ダクト接続位置のY座標の値が100以下の場合
   if (y2 <= 100) {
     judgement = "設置不可";
   }
 
-  // ■設置不可の条件③: 実際の3点から求まる面積が、テーブルの基準面積の値より小さい（未満）なら設置不可
   if (actualAreaMm2 < standardArea) {
     judgement = "設置不可";
   }
 
-  // 結果の表示反映
   result.className =
     judgement === "設置可能"
       ? "possible"
       : "impossible";
 
-  result.textContent = `${judgement} (実測面積: ${actualAreaMm2.toFixed(2)} mm²)`;
+  result.textContent = `${judgement} (角度: ${angleDeg.toFixed(2)}° / 基準面積: ${standardArea} / 実測面積: ${actualAreaMm2.toFixed(2)} mm²)`;
 
   const data = {
     x1,
@@ -491,8 +472,7 @@ async function judgeInstallation() {
   };
 
   judgeButton.disabled = true;
-  saveStatus.textContent =
-    "保存処理を実行しています";
+  saveStatus.textContent = "保存処理を実行しています";
 
   try {
     await fetch(API_URL, {
@@ -501,14 +481,11 @@ async function judgeInstallation() {
       body: JSON.stringify(data)
     });
 
-    saveStatus.textContent =
-      "スプレッドシートへ保存しました";
+    saveStatus.textContent = "スプレッドシートへ保存しました";
 
   } catch (error) {
     console.error(error);
-
-    saveStatus.textContent =
-      "保存に失敗しました。URLを確認してください";
+    saveStatus.textContent = "保存に失敗しました。URLを確認してください";
 
   } finally {
     judgeButton.disabled = false;
