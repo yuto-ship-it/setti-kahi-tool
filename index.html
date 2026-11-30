@@ -344,7 +344,7 @@ function getNumber(id) {
   );
 }
 
-// 入力された角度がどの範囲（間）にあるかを判定し、該当する面積を取得する関数
+// 入力された角度がどの範囲（間）にあるかを判定し、該当するテーブルデータを取得する関数
 function getTableDataForAngle(inputAngle) {
   if (inputAngle <= ANGLE_AREA_TABLE[0].angle) {
     return ANGLE_AREA_TABLE[0];
@@ -408,15 +408,28 @@ async function judgeInstallation() {
   }
 
   // --- 幾何学計算 ---
+  // 1. Y座標の差
   const yDiff = Math.abs(y1 - y2);
 
+  // 2. 排気口の点からZ軸からの角度（度数法）を算出
   const rxy = Math.sqrt(x1 ** 2 + y1 ** 2);
   const angleRad = Math.atan2(rxy, Math.abs(z1));
   const angleDeg = angleRad * (180 / Math.PI);
 
-  // テーブルの「間」から該当する面積データを取得
+  // 3. テーブルから該当する角度の「基準面積データ」を取得
   const tableData = getTableDataForAngle(angleDeg);
-  const targetArea = tableData.area;
+  const standardArea = tableData.area; // テーブル側の基準面積
+
+  // 4. 実際の3点（排気口・垂線等）から求まる実際の面積の計算
+  const crossX = y1 * z2 - z1 * y2;
+  const crossY = z1 * x2 - x1 * z2;
+  const crossZ = x1 * y2 - y1 * x2;
+
+  const actualAreaMm2 = 0.5 * Math.sqrt(
+    crossX ** 2 +
+    crossY ** 2 +
+    crossZ ** 2
+  );
 
   // --- 設置可否の条件判定 ---
   let judgement = "設置可能";
@@ -431,16 +444,9 @@ async function judgeInstallation() {
     judgement = "設置不可";
   }
 
-  // ■設置不可の条件②: レンジフード排気口の点と垂線の点で作られる角度が、その角度に対応する面積の値以下なら設置不可
-  if (angleDeg <= targetArea) {
+  // ■設置不可の条件②: 実際の3点から求まる面積が、テーブルの基準面積の値より小さい（未満）なら設置不可
+  if (actualAreaMm2 < standardArea) {
     judgement = "設置不可";
-  }
-
-  // ■設置可能の条件①: 角度が面積の値以上なら設置可能（不可条件に該当しない場合）
-  if (angleDeg >= targetArea) {
-    if (yDiff >= 100 && y2 > 100 && angleDeg > targetArea) {
-      judgement = "設置可能";
-    }
   }
 
   // 結果の表示反映
@@ -460,7 +466,8 @@ async function judgeInstallation() {
     y2,
     z2,
     direction2,
-    areaMm2: targetArea,
+    standardArea,
+    actualAreaMm2,
     angleDeg,
     result: judgement
   };
