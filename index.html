@@ -1,287 +1,57 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>設置可否判定</title>
-
-<style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  font-family: Arial, sans-serif;
-  max-width: 900px;
-  margin: 30px auto;
-  padding: 20px;
-  color: #222;
-  background: #f7f7f7;
-}
-
-h1 {
-  font-size: 24px;
-  margin-bottom: 20px;
-}
-
-.point {
-  background: #fff;
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  padding: 15px;
-  margin-bottom: 15px;
-}
-
-.point h2 {
-  font-size: 18px;
-  margin: 0 0 15px;
-}
-
-.point-content {
-  display: flex;
-  flex-direction: row;
-  align-items: flex-start;
-  gap: 24px;
-}
-
-.input-area {
-  flex: 1;
-  min-width: 0;
-}
-
-.image-area {
-  width: 42%;
-  flex-shrink: 0;
-}
-
-.guide-image {
-  display: block;
-  width: 100%;
-  height: auto;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-}
-
-.input-row {
-  display: flex;
-  align-items: center;
-  margin: 8px 0;
-}
-
-.input-row label {
-  width: 220px;
-  flex-shrink: 0;
-}
-
-input,
-select {
-  width: 200px;
-  padding: 8px;
-  border: 1px solid #aaa;
-  border-radius: 4px;
-  font-size: 15px;
-}
-
-button {
-  width: 100%;
-  padding: 13px;
-  border: none;
-  border-radius: 6px;
-  background: #1976d2;
-  color: #fff;
-  font-size: 16px;
-  cursor: pointer;
-}
-
-button:hover {
-  background: #125ca1;
-}
-
-button:disabled {
-  background: #999;
-  cursor: wait;
-}
-
-#result {
-  margin-top: 20px;
-  padding: 22px;
-  border-radius: 8px;
-  text-align: center;
-  font-size: 26px;
-  font-weight: bold;
-}
-
-.possible {
-  background: #e8f5e9;
-  color: #2e7d32;
-}
-
-.impossible {
-  background: #ffebee;
-  color: #c62828;
-}
-
-.error {
-  background: #fff3e0;
-  color: #e65100;
-  font-size: 18px;
-}
-
-#saveStatus {
-  min-height: 24px;
-  margin-top: 10px;
-  color: #555;
-  text-align: center;
-  font-size: 14px;
-}
-
-@media (max-width: 600px) {
-  body {
-    margin: 10px auto;
-    padding: 12px;
-  }
-
-  .point-content {
-    flex-direction: column;
-    gap: 15px;
-  }
-
-  .image-area {
-    order: 1;
-    width: 100%;
-  }
-
-  .input-area {
-    order: 2;
-    width: 100%;
-  }
-
-  .input-row {
-    display: block;
-  }
-
-  .input-row label {
-    display: block;
-    width: auto;
-    margin-bottom: 4px;
-  }
-
-  input,
-  select {
-    width: 100%;
-  }
-}
-</style>
-</head>
-
-<body>
-
-<h1>設置可否判定</h1>
-
-<div class="point">
-  <h2>レンジフード排気口位置</h2>
-
-  <div class="point-content">
-    <div class="input-area">
-
-      <div class="input-row">
-        <label for="x1">基準点からの幅（X座標）</label>
-        <input id="x1" type="number" step="any" placeholder="mm">
-      </div>
-
-      <div class="input-row">
-        <label for="y1">基準点からの高さ（Y座標）</label>
-        <input id="y1" type="number" step="any" placeholder="mm">
-      </div>
-
-      <div class="input-row">
-        <label for="z1">基準点からの奥行（Z座標）</label>
-        <input id="z1" type="number" step="any" placeholder="mm">
-      </div>
-
-      <div class="input-row">
-        <label for="direction1">排気口の向き</label>
-        <select id="direction1">
-          <option value="">選択してください</option>
-          <option value="上方">上方</option>
-          <option value="後方">後方</option>
-          <option value="左側面">左側面</option>
-          <option value="右側面">右側面</option>
-        </select>
-      </div>
-
-    </div>
-
-    <div class="image-area">
-      <img
-        src="排気口位置.png"
-        alt="レンジフード排気口位置の説明図"
-        class="guide-image"
-      >
-    </div>
-  </div>
-</div>
-
-<div class="point">
-  <h2>排気ダクト接続位置</h2>
-
-  <div class="point-content">
-    <div class="input-area">
-
-      <div class="input-row">
-        <label for="x2">基準点からの幅（X座標）</label>
-        <input id="x2" type="number" step="any" placeholder="mm">
-      </div>
-
-      <div class="input-row">
-        <label for="y2">基準点からの高さ（Y座標）</label>
-        <input id="y2" type="number" step="any" placeholder="mm">
-      </div>
-
-      <div class="input-row">
-        <label for="z2">基準点からの奥行（Z座標）</label>
-        <input id="z2" type="number" step="any" placeholder="mm">
-      </div>
-
-      <div class="input-row">
-        <label for="direction2">排気ダクトの向き</label>
-        <select id="direction2">
-          <option value="">選択してください</option>
-          <option value="下方（天井取付）">下方（天井取付）</option>
-          <option value="後方（背面取付）">後方（背面取付）</option>
-          <option value="左側面（壁面取付）">左側面（壁面取付）</option>
-          <option value="右側面（壁面取付）">右側面（壁面取付）</option>
-        </select>
-      </div>
-
-    </div>
-
-    <div class="image-area">
-      <img
-        src="ダクト接続位置.png"
-        alt="排気ダクト接続位置の説明図"
-        class="guide-image"
-      >
-    </div>
-  </div>
-</div>
-
-<button
-  id="judgeButton"
-  type="button"
-  onclick="judgeInstallation()"
->
-  設置可否を判定
-</button>
-
-<div id="result" class="error">
-  座標と向きを入力してください
-</div>
-
-<div id="saveStatus"></div>
-
 <script>
-const LIMIT_AREA_MM2 = 100000;
+// ゆーとさんにいただいた「Z軸からの角度と面積の対応表データ」
+const ANGLE_AREA_TABLE = [
+  { angle: 0.00, area: 25925 },
+  { angle: 1.68, area: 25925 },
+  { angle: 3.37, area: 25925 },
+  { angle: 5.05, area: 25925 },
+  { angle: 6.72, area: 25500 },
+  { angle: 8.38, area: 25500 },
+  { angle: 10.04, area: 25500 },
+  { angle: 11.68, area: 25500 },
+  { angle: 13.32, area: 25500 },
+  { angle: 14.93, area: 25500 },
+  { angle: 16.54, area: 25500 },
+  { angle: 18.13, area: 25075 },
+  { angle: 19.70, area: 25075 },
+  { angle: 21.25, area: 25075 },
+  { angle: 22.78, area: 25075 },
+  { angle: 24.30, area: 25075 },
+  { angle: 25.79, area: 25075 },
+  { angle: 27.26, area: 24650 },
+  { angle: 28.71, area: 24650 },
+  { angle: 30.13, area: 24650 },
+  { angle: 31.54, area: 24650 },
+  { angle: 32.91, area: 24225 },
+  { angle: 34.26, area: 24225 },
+  { angle: 35.59, area: 24225 },
+  { angle: 36.87, area: 24225 },
+  { angle: 38.14, area: 23800 },
+  { angle: 39.38, area: 23800 },
+  { angle: 40.59, area: 23375 },
+  { angle: 41.77, area: 22525 },
+  { angle: 42.92, area: 21675 },
+  { angle: 44.05, area: 21250 },
+  { angle: 45.15, area: 20825 },
+  { angle: 46.22, area: 20400 },
+  { angle: 47.26, area: 19975 },
+  { angle: 48.28, area: 19550 },
+  { angle: 49.27, area: 19125 },
+  { angle: 50.24, area: 18700 },
+  { angle: 51.18, area: 17850 },
+  { angle: 52.09, area: 17425 },
+  { angle: 52.98, area: 17000 },
+  { angle: 53.84, area: 16150 },
+  { angle: 54.68, area: 15300 },
+  { angle: 55.49, area: 15300 },
+  { angle: 56.28, area: 14450 },
+  { angle: 57.04, area: 12750 },
+  { angle: 57.78, area: 11900 },
+  { angle: 58.50, area: 10625 },
+  { angle: 59.20, area: 9775 },
+  { angle: 59.87, area: 8925 },
+  { angle: 60.52, area: 8925 }
+];
 
 const API_URL =
   "ここに/execで終わるURLを貼り付け";
@@ -290,6 +60,35 @@ function getNumber(id) {
   return Number(
     document.getElementById(id).value
   );
+}
+
+// 入力された角度がどの範囲（間）にあるかを判定し、該当する面積を取得する関数
+function getTableDataForAngle(inputAngle) {
+  // 最小値より小さい場合
+  if (inputAngle <= ANGLE_AREA_TABLE[0].angle) {
+    return ANGLE_AREA_TABLE[0];
+  }
+  // 最大値より大きい場合
+  const lastIndex = ANGLE_AREA_TABLE.length - 1;
+  if (inputAngle >= ANGLE_AREA_TABLE[lastIndex].angle) {
+    return ANGLE_AREA_TABLE[lastIndex];
+  }
+
+  // テーブルの「間」を探す
+  for (let i = 0; i < lastIndex; i++) {
+    const lower = ANGLE_AREA_TABLE[i];
+    const upper = ANGLE_AREA_TABLE[i + 1];
+
+    // lower.angle と upper.angle の間に収まる場合
+    if (inputAngle >= lower.angle && inputAngle <= upper.angle) {
+      // ご要望に応じて、間の値に対してどちらの面積を採用するか調整可能です
+      // ここでは上位側（upper）の面積を参照する例（例: 6度なら 5.05〜6.72 の枠内として 25500 を参照）
+      return upper;
+    }
+  }
+
+  // フォールバック
+  return ANGLE_AREA_TABLE[lastIndex];
 }
 
 async function judgeInstallation() {
@@ -333,21 +132,43 @@ async function judgeInstallation() {
     return;
   }
 
-  const crossX = y1 * z2 - z1 * y2;
-  const crossY = z1 * x2 - x1 * z2;
-  const crossZ = x1 * y2 - y1 * x2;
+  // --- 幾何学計算 ---
+  const yDiff = Math.abs(y1 - y2);
 
-  const areaMm2 = 0.5 * Math.sqrt(
-    crossX ** 2 +
-    crossY ** 2 +
-    crossZ ** 2
-  );
+  const rxy = Math.sqrt(x1 ** 2 + y1 ** 2);
+  const angleRad = Math.atan2(rxy, Math.abs(z1));
+  const angleDeg = angleRad * (180 / Math.PI);
 
-  const judgement =
-    areaMm2 >= LIMIT_AREA_MM2
-      ? "設置可能"
-      : "設置不可";
+  // テーブルの「間」から該当する面積データを取得
+  const tableData = getTableDataForAngle(angleDeg);
+  const targetArea = tableData.area;
 
+  // --- 設置可否の条件判定 ---
+  let judgement = "設置可能";
+
+  // ■設置不可の条件①: Y座標の差が100未満
+  if (yDiff < 100) {
+    judgement = "設置不可";
+  }
+
+  // ■設置不可の条件③: 排気口位置のY座標が100以下
+  if (y1 <= 100) {
+    judgement = "設置不可";
+  }
+
+  // ■設置不可の条件②: 角度が、その角度範囲に対応する面積の値以下なら設置不可
+  if (angleDeg <= targetArea) {
+    judgement = "設置不可";
+  }
+
+  // ■設置可能の条件①: 角度が面積の値以上なら設置可能（不可条件に該当しない場合）
+  if (angleDeg >= targetArea) {
+    if (yDiff >= 100 && y1 > 100 && angleDeg > targetArea) {
+      judgement = "設置可能";
+    }
+  }
+
+  // 結果の表示反映
   result.className =
     judgement === "設置可能"
       ? "possible"
@@ -364,7 +185,8 @@ async function judgeInstallation() {
     y2,
     z2,
     direction2,
-    areaMm2,
+    areaMm2: targetArea,
+    angleDeg,
     result: judgement
   };
 
@@ -393,5 +215,3 @@ async function judgeInstallation() {
   }
 }
 </script>
-</body>
-</html>
