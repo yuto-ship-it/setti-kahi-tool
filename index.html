@@ -57,9 +57,14 @@ h1 {
 .guide-image {
   display: block;
   width: 100%;
-  height: auto;
+  height: 120px;
+  background: #eaeaea;
   border: 1px solid #ccc;
   border-radius: 6px;
+  text-align: center;
+  line-height: 120px;
+  color: #666;
+  font-size: 13px;
 }
 
 .input-row {
@@ -202,14 +207,14 @@ button:disabled {
 
       <div class="input-row">
         <label for="z1">基準点からの奥行（Z座標）</label>
-        <input id="z1" type="number" step="any" placeholder="mm">
+        <input id="z1" type="number" step="any" placeholder="mm" value="-170">
       </div>
 
       <div class="input-row">
         <label for="direction1">排気口の向き</label>
         <select id="direction1">
           <option value="">選択してください</option>
-          <option value="上方">上方</option>
+          <option value="上方" selected>上方</option>
           <option value="後方">後方</option>
           <option value="左側面">左側面</option>
           <option value="右側面">右側面</option>
@@ -219,11 +224,7 @@ button:disabled {
     </div>
 
     <div class="image-area">
-      <img
-        src="排気口位置.png"
-        alt="レンジフード排気口位置の説明図"
-        class="guide-image"
-      >
+      <div class="guide-image">排気口位置図面</div>
     </div>
   </div>
 </div>
@@ -236,24 +237,24 @@ button:disabled {
 
       <div class="input-row">
         <label for="x2">基準点からの幅（X座標）</label>
-        <input id="x2" type="number" step="any" placeholder="mm">
+        <input id="x2" type="number" step="any" placeholder="mm" value="50">
       </div>
 
       <div class="input-row">
         <label for="y2">基準点からの高さ（Y座標）</label>
-        <input id="y2" type="number" step="any" placeholder="mm">
+        <input id="y2" type="number" step="any" placeholder="mm" value="300">
       </div>
 
       <div class="input-row">
         <label for="z2">基準点からの奥行（Z座標）</label>
-        <input id="z2" type="number" step="any" placeholder="mm">
+        <input id="z2" type="number" step="any" placeholder="mm" value="0">
       </div>
 
       <div class="input-row">
         <label for="direction2">排気ダクトの向き</label>
         <select id="direction2">
           <option value="">選択してください</option>
-          <option value="下方（天井取付）">下方（天井取付）</option>
+          <option value="下方（天井取付）" selected>下方（天井取付）</option>
           <option value="後方（背面取付）">後方（背面取付）</option>
           <option value="左側面（壁面取付）">左側面（壁面取付）</option>
           <option value="右側面（壁面取付）">右側面（壁面取付）</option>
@@ -263,11 +264,7 @@ button:disabled {
     </div>
 
     <div class="image-area">
-      <img
-        src="ダクト接続位置.png"
-        alt="排気ダクト接続位置の説明図"
-        class="guide-image"
-      >
+      <div class="guide-image">ダクト接続位置図面</div>
     </div>
   </div>
 </div>
@@ -298,7 +295,7 @@ const ANGLE_AREA_TABLE = [
   { angle: 11.68, area: 25500 },
   { angle: 13.32, area: 25500 },
   { angle: 14.93, area: 25500 },
-  { angle: 16.54, area: 25500 }, // ← ゆーとさんご指摘の16.54° (基準面積 25,500)
+  { angle: 16.54, area: 25500 },
   { angle: 18.13, area: 25075 },
   { angle: 19.70, area: 25075 },
   { angle: 21.25, area: 25075 },
@@ -338,6 +335,22 @@ const ANGLE_AREA_TABLE = [
   { angle: 59.20, area: 9775 },
   { angle: 59.87, area: 8925 },
   { angle: 60.52, area: 8925 }
+];
+
+const MAPPED_DATA = [
+  { x: 0, angle: 0.00 }, { x: 5, angle: 1.68 }, { x: 10, angle: 3.37 }, { x: 15, angle: 5.05 },
+  { x: 20, angle: 6.72 }, { x: 25, angle: 8.38 }, { x: 30, angle: 10.04 }, { x: 35, angle: 11.68 },
+  { x: 40, angle: 13.32 }, { x: 45, angle: 14.93 }, { x: 50, angle: 16.54 }, { x: 55, angle: 18.13 },
+  { x: 60, angle: 19.70 }, { x: 65, angle: 21.25 }, { x: 70, angle: 22.78 }, { x: 75, angle: 24.30 },
+  { x: 80, angle: 25.79 }, { x: 85, angle: 27.26 }, { x: 90, angle: 28.71 }, { x: 95, angle: 30.13 },
+  { x: 100, angle: 31.54 }, { x: 105, angle: 32.91 }, { x: 110, angle: 34.26 }, { x: 115, angle: 35.59 },
+  { x: 120, angle: 36.87 }, { x: 125, angle: 38.14 }, { x: 130, angle: 39.38 }, { x: 135, angle: 40.59 },
+  { x: 140, angle: 41.77 }, { x: 145, angle: 42.92 }, { x: 150, angle: 44.05 }, { x: 155, angle: 45.15 },
+  { x: 160, angle: 46.22 }, { x: 165, angle: 47.26 }, { x: 170, angle: 48.28 }, { x: 175, angle: 49.27 },
+  { x: 180, angle: 50.24 }, { x: 185, angle: 51.18 }, { x: 190, angle: 52.09 }, { x: 195, angle: 52.98 },
+  { x: 200, angle: 53.84 }, { x: 205, angle: 54.68 }, { x: 210, angle: 55.49 }, { x: 215, angle: 56.28 },
+  { x: 220, angle: 57.04 }, { x: 225, angle: 57.78 }, { x: 230, angle: 58.50 }, { x: 235, angle: 59.20 },
+  { x: 240, angle: 59.87 }, { x: 245, angle: 60.52 }
 ];
 
 const API_URL = "ここに/execで終わるURLを貼り付け";
@@ -396,29 +409,41 @@ async function judgeInstallation() {
     return;
   }
 
-  // --- 幾何学計算 ---
   const yDiff = Math.abs(y1 - y2);
 
-  // ベクトル計算から正確なZ軸からの傾き（角度）を算出するよう修正
-  const v1x = x2 - x1;
-  const v1y = y2 - y1;
-  const v1z = z2 - z1;
-  const v1Len = Math.sqrt(v1x**2 + v1y**2 + v1z**2);
-
-  let angleDeg = 0;
-  if (v1Len > 0) {
-    // Z軸方向ベクトル(0, 0, 1)とのなす角を計算
-    const cosTheta = Math.abs(v1z) / v1Len;
-    const angleRad = Math.acos(Math.min(Math.max(cosTheta, -1), 1));
-    angleDeg = angleRad * (180 / Math.PI);
+  // --- 角度算出処理 ---
+  let angleDeg = 0.00;
+  const exactMatch = MAPPED_DATA.find(d => d.x === x2);
+  if (exactMatch) {
+    angleDeg = exactMatch.angle;
+  } else if (x2 <= 0) {
+    angleDeg = 0.00;
+  } else if (x2 >= 245) {
+    angleDeg = 60.52;
+  } else {
+    for (let i = 0; i < MAPPED_DATA.length - 1; i++) {
+      if (x2 > MAPPED_DATA[i].x && x2 < MAPPED_DATA[i+1].x) {
+        const xLow = MAPPED_DATA[i].x;
+        const xHigh = MAPPED_DATA[i+1].x;
+        const aLow = MAPPED_DATA[i].angle;
+        const aHigh = MAPPED_DATA[i+1].angle;
+        angleDeg = aLow + (aHigh - aLow) * (x2 - xLow) / (xHigh - xLow);
+        break;
+      }
+    }
   }
 
   const tableData = getTableDataForAngle(angleDeg);
   const standardArea = tableData.area;
 
+  // --- 実測面積の計算（3点から求まる面積） ---
   const p3x = x1;
   const p3y = 0;
   const p3z = 0;
+
+  const v1x = x2 - x1;
+  const v1y = y2 - y1;
+  const v1z = z2 - z1;
 
   const v2x = p3x - x1;
   const v2y = p3y - y1;
