@@ -73,13 +73,44 @@ h1 {
   flex-shrink: 0;
 }
 
-input,
-select {
+/* 数値入力欄の上下矢印（スピンボタン）を非表示にする設定 */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+input {
   width: 200px;
   padding: 8px;
   border: 1px solid #aaa;
   border-radius: 4px;
   font-size: 15px;
+  background: #fff;
+  text-align: left;
+}
+
+select {
+  width: 140px;
+  padding: 6px 8px;
+  border: 1px solid #777;
+  border-radius: 4px;
+  font-size: 14px;
+  background: #fcfcfc;
+  cursor: pointer;
+  text-align: left;
+  text-align-last: left;
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: #1976d2;
+  box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.15);
 }
 
 button {
@@ -169,6 +200,8 @@ button:disabled {
   input,
   select {
     width: 100%;
+    text-align: left;
+    text-align-last: left;
   }
 }
 </style>
@@ -190,6 +223,16 @@ button:disabled {
       </div>
 
       <div class="input-row">
+        <label for="position1">基準点から排気口の位置</label>
+        <select id="position1">
+          <option value="">選択してください</option>
+          <option value="左">左</option>
+          <option value="一致" selected>一致</option>
+          <option value="右">右</option>
+        </select>
+      </div>
+
+      <div class="input-row">
         <label for="y1">基準点からの高さ（Y座標）</label>
         <input id="y1" type="number" step="any" placeholder="mm" value="0">
       </div>
@@ -202,11 +245,7 @@ button:disabled {
       <div class="input-row">
         <label for="direction1">排気口の向き</label>
         <select id="direction1">
-          <option value="">選択してください</option>
           <option value="上方" selected>上方</option>
-          <option value="後方">後方</option>
-          <option value="左側面">左側面</option>
-          <option value="右側面">右側面</option>
         </select>
       </div>
 
@@ -231,6 +270,16 @@ button:disabled {
       <div class="input-row">
         <label for="x2">基準点からの幅（X座標）</label>
         <input id="x2" type="number" step="any" placeholder="mm" value="50">
+      </div>
+
+      <div class="input-row">
+        <label for="position2">基準点から排気口の位置</label>
+        <select id="position2">
+          <option value="">選択してください</option>
+          <option value="左">左</option>
+          <option value="一致">一致</option>
+          <option value="右" selected>右</option>
+        </select>
       </div>
 
       <div class="input-row">
@@ -350,7 +399,7 @@ const MAPPED_DATA = [
   { x: 240, angle: 59.87 }, { x: 245, angle: 60.52 }
 ];
 
-const API_URL = "ここに/execで終わるURLを貼り付け";
+const API_URL = "https://script.google.com/a/macros/fujioh-gworkspace.com/s/AKfycbxo0pXzdfOqMDioP_s6u4u_v-8s0HLuNkrMJAM2syZPEM2QWbUDpTmbGbZ54DzeB99E/exec";
 
 function getNumber(id) {
   const val = document.getElementById(id).value;
@@ -379,36 +428,48 @@ function getTableDataForAngle(inputAngle) {
 }
 
 async function judgeInstallation() {
-  const x1 = getNumber("x1");
+  const position1 = document.getElementById("position1").value;
+  const x1Val = getNumber("x1");
   const y1 = getNumber("y1");
   const z1 = getNumber("z1");
+  const direction1 = document.getElementById("direction1").value;
 
-  const x2 = getNumber("x2");
+  const position2 = document.getElementById("position2").value;
+  const x2Val = getNumber("x2");
   const y2 = getNumber("y2");
   const z2 = getNumber("z2");
-
-  const direction1 = document.getElementById("direction1").value;
   const direction2 = document.getElementById("direction2").value;
 
   const result = document.getElementById("result");
   const saveStatus = document.getElementById("saveStatus");
   const judgeButton = document.getElementById("judgeButton");
 
-  const coordinates = [x1, y1, z1, x2, y2, z2];
+  const coordinates = [x1Val, y1, z1, x2Val, y2, z2];
 
   if (
+    position1 === "" ||
+    position2 === "" ||
     coordinates.some(value => !Number.isFinite(value)) ||
     direction1 === "" ||
     direction2 === ""
   ) {
     result.className = "error";
-    result.textContent = "すべての座標数値と向きを入力してください";
+    result.textContent = "すべての位置選択、座標数値と向きを入力してください";
     return;
   }
 
+  let x1 = x1Val;
+  if (position1 === "左") x1 = -Math.abs(x1Val);
+  else if (position1 === "一致") x1 = 0;
+  else if (position1 === "右") x1 = Math.abs(x1Val);
+
+  let x2 = x2Val;
+  if (position2 === "左") x2 = -Math.abs(x2Val);
+  else if (position2 === "一致") x2 = 0;
+  else if (position2 === "右") x2 = Math.abs(x2Val);
+
   const yDiff = Math.abs(y1 - y2);
 
-  // --- 角度算出処理（相対的なXの差分に基づくマッピング） ---
   const xDiff = Math.abs(x2 - x1);
   let angleDeg = 0.00;
   
@@ -435,7 +496,6 @@ async function judgeInstallation() {
   const tableData = getTableDataForAngle(angleDeg);
   const standardArea = tableData.area;
 
-  // --- 実測面積の計算（3点から求まる面積） ---
   const p3x = x1;
   const p3y = 0;
   const p3z = 0;
@@ -458,7 +518,6 @@ async function judgeInstallation() {
     crossZ ** 2
   );
 
-  // --- 設置可否の条件判定 ---
   let judgement = "設置可能";
 
   if (yDiff < 100) {
@@ -478,14 +537,15 @@ async function judgeInstallation() {
       ? "possible"
       : "impossible";
 
-  // 結果表示から角度や面積の数値を削除し、判定結果のみを表示
   result.textContent = judgement;
 
   const data = {
+    position1,
     x1,
     y1,
     z1,
     direction1,
+    position2,
     x2,
     y2,
     z2,
