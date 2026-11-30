@@ -338,7 +338,7 @@ const ANGLE_AREA_TABLE = [
   { angle: 58.50, area: 10625 },
   { angle: 59.20, area: 9775 },
   { angle: 59.87, area: 8925 },
-  { angle: 60.52, area: 8925 }
+  { angle: 60.52, area: 8925 ]
 ];
 
 const API_URL =
@@ -373,9 +373,9 @@ function getTableDataForAngle(inputAngle) {
 }
 
 async function judgeInstallation() {
-  // x1, y1 は 0 に固定
+  // x1 は 0 に固定、y1 は入力値から取得するように変更（あるいは固定値なら調整）
   const x1 = 0;
-  const y1 = 0;
+  const y1 = getNumber("y1"); // ※もしHTML側にy1の入力欄がある場合。固定の場合は固定値に設定してください
   const z1 = getNumber("z1");
 
   const x2 = getNumber("x2");
@@ -415,10 +415,10 @@ async function judgeInstallation() {
   }
 
   // --- 幾何学計算 ---
-  // 1. Y座標の差 (y1は0なので実質 |0 - y2| = |y2|)
+  // 1. Y座標の差
   const yDiff = Math.abs(y1 - y2);
 
-  // 2. 排気口の点からZ軸からの角度（度数法）を算出 (x1=0, y1=0 のため rxy=0 となります)
+  // 2. 排気口の点からZ軸からの角度（度数法）を小数点以下まで算出
   const rxy = Math.sqrt(x1 ** 2 + y1 ** 2);
   const angleRad = Math.atan2(rxy, Math.abs(z1));
   const angleDeg = angleRad * (180 / Math.PI);
@@ -427,10 +427,22 @@ async function judgeInstallation() {
   const tableData = getTableDataForAngle(angleDeg);
   const standardArea = tableData.area; // テーブル側の基準面積
 
-  // 4. 実際の3点（排気口・垂線等）から求まる実際の面積の計算
-  const crossX = y1 * z2 - z1 * y2;
-  const crossY = z1 * x2 - x1 * z2;
-  const crossZ = x1 * y2 - y1 * x2;
+  // 4. 正しい3点に基づく実際の面積の計算
+  const p3x = x1;
+  const p3y = 0;
+  const p3z = 0;
+
+  const v1x = x2 - x1;
+  const v1y = y2 - y1;
+  const v1z = z2 - z1;
+
+  const v2x = p3x - x1;
+  const v2y = p3y - y1;
+  const v2z = p3z - z1;
+
+  const crossX = v1y * v2z - v1z * v2y;
+  const crossY = v1z * v2x - v1x * v2z;
+  const crossZ = v1x * v2y - v1y * v2x;
 
   const actualAreaMm2 = 0.5 * Math.sqrt(
     crossX ** 2 +
@@ -446,12 +458,12 @@ async function judgeInstallation() {
     judgement = "設置不可";
   }
 
-  // ■設置不可の条件③: 排気ダクト接続位置（RH側）のY座標の値が100以下の場合
-  if (y2 <= 100) {
+  // ■設置不可の条件②: 排気口側のY座標の値が100以下の場合
+  if (y1 <= 100) {
     judgement = "設置不可";
   }
 
-  // ■設置不可の条件②: 実際の3点から求まる面積が、テーブルの基準面積の値より小さい（未満）なら設置不可
+  // ■設置不可の条件③: 実際の3点から求まる面積が、テーブルの基準面積の値より小さい（未満）なら設置不可
   if (actualAreaMm2 < standardArea) {
     judgement = "設置不可";
   }
@@ -462,7 +474,7 @@ async function judgeInstallation() {
       ? "possible"
       : "impossible";
 
-  result.textContent = judgement;
+  result.textContent = `${judgement} (実測面積: ${actualAreaMm2.toFixed(2)} mm²)`;
 
   const data = {
     x1,
