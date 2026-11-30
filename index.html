@@ -346,30 +346,23 @@ function getNumber(id) {
 
 // 入力された角度がどの範囲（間）にあるかを判定し、該当する面積を取得する関数
 function getTableDataForAngle(inputAngle) {
-  // 最小値より小さい場合
   if (inputAngle <= ANGLE_AREA_TABLE[0].angle) {
     return ANGLE_AREA_TABLE[0];
   }
-  // 最大値より大きい場合
   const lastIndex = ANGLE_AREA_TABLE.length - 1;
   if (inputAngle >= ANGLE_AREA_TABLE[lastIndex].angle) {
     return ANGLE_AREA_TABLE[lastIndex];
   }
 
-  // テーブルの「間」を探す
   for (let i = 0; i < lastIndex; i++) {
     const lower = ANGLE_AREA_TABLE[i];
     const upper = ANGLE_AREA_TABLE[i + 1];
 
-    // lower.angle と upper.angle の間に収まる場合
     if (inputAngle >= lower.angle && inputAngle <= upper.angle) {
-      // ご要望に応じて、間の値に対してどちらの面積を採用するか調整可能です
-      // ここでは上位側（upper）の面積を参照する例（例: 6度なら 5.05〜6.72 の枠内として 25500 を参照）
       return upper;
     }
   }
 
-  // フォールバック
   return ANGLE_AREA_TABLE[lastIndex];
 }
 
@@ -428,24 +421,24 @@ async function judgeInstallation() {
   // --- 設置可否の条件判定 ---
   let judgement = "設置可能";
 
-  // ■設置不可の条件①: Y座標の差が100未満
+  // ■設置不可の条件①: レンジフード排気口位置のY座標とRH側のY座標の差が100未満の場合
   if (yDiff < 100) {
     judgement = "設置不可";
   }
 
-  // ■設置不可の条件③: 排気口位置のY座標が100以下
-  if (y1 <= 100) {
+  // ■設置不可の条件③: 排気ダクト接続位置（RH側）のY座標の値が100以下の場合
+  if (y2 <= 100) {
     judgement = "設置不可";
   }
 
-  // ■設置不可の条件②: 角度が、その角度範囲に対応する面積の値以下なら設置不可
+  // ■設置不可の条件②: レンジフード排気口の点と垂線の点で作られる角度が、その角度に対応する面積の値以下なら設置不可
   if (angleDeg <= targetArea) {
     judgement = "設置不可";
   }
 
   // ■設置可能の条件①: 角度が面積の値以上なら設置可能（不可条件に該当しない場合）
   if (angleDeg >= targetArea) {
-    if (yDiff >= 100 && y1 > 100 && angleDeg > targetArea) {
+    if (yDiff >= 100 && y2 > 100 && angleDeg > targetArea) {
       judgement = "設置可能";
     }
   }
@@ -496,5 +489,6 @@ async function judgeInstallation() {
     judgeButton.disabled = false;
   }
 }
-</script></body>
+</script>
+</body>
 </html>
