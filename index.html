@@ -54,6 +54,7 @@ h1 {
   flex-shrink: 0;
 }
 
+/* 画像サイズの調整と枠線の設定 */
 .guide-image {
   display: block;
   width: 100%;
@@ -73,7 +74,6 @@ h1 {
   flex-shrink: 0;
 }
 
-/* 数値入力欄の上下矢印（スピンボタン）を非表示にする設定 */
 input[type="number"]::-webkit-outer-spin-button,
 input[type="number"]::-webkit-inner-spin-button {
   -webkit-appearance: none;
@@ -128,11 +128,6 @@ button:hover {
   background: #125ca1;
 }
 
-button:disabled {
-  background: #999;
-  cursor: wait;
-}
-
 #result {
   margin-top: 20px;
   padding: 22px;
@@ -174,45 +169,6 @@ button:disabled {
   text-align: center;
   font-size: 14px;
 }
-
-@media (max-width: 600px) {
-  body {
-    margin: 10px auto;
-    padding: 12px;
-  }
-
-  .point-content {
-    flex-direction: column;
-    gap: 15px;
-  }
-
-  .image-area {
-    order: 1;
-    width: 100%;
-  }
-
-  .input-area {
-    order: 2;
-    width: 100%;
-  }
-
-  .input-row {
-    display: block;
-  }
-
-  .input-row label {
-    display: block;
-    width: auto;
-    margin-bottom: 4px;
-  }
-
-  input,
-  select {
-    width: 100%;
-    text-align: left;
-    text-align-last: left;
-  }
-}
 </style>
 </head>
 
@@ -222,15 +178,12 @@ button:disabled {
 
 <div class="point">
   <h2>レンジフード排気口位置</h2>
-
   <div class="point-content">
     <div class="input-area">
-
       <div class="input-row">
         <label for="x1">基準点からの幅（X座標）</label>
         <input id="x1" type="number" step="any" placeholder="mm" value="">
       </div>
-
       <div class="input-row">
         <label for="position1">基準点から排気口の位置</label>
         <select id="position1">
@@ -240,19 +193,15 @@ button:disabled {
           <option value="右">右</option>
         </select>
       </div>
-
       <div class="input-row">
         <label for="y1">基準点からの高さ（Y座標）</label>
         <input id="y1" type="number" step="any" placeholder="mm" value="">
       </div>
-
       <div class="input-row">
         <label for="z1">基準点からの奥行（Z座標）</label>
         <input id="z1" type="number" step="any" placeholder="mm" value="">
       </div>
-
     </div>
-
     <div class="image-area">
       <img
         src="排気口位置.png"
@@ -265,15 +214,12 @@ button:disabled {
 
 <div class="point">
   <h2>排気ダクト接続位置</h2>
-
   <div class="point-content">
     <div class="input-area">
-
       <div class="input-row">
         <label for="x2">基準点からの幅（X座標）</label>
         <input id="x2" type="number" step="any" placeholder="mm" value="">
       </div>
-
       <div class="input-row">
         <label for="position2">基準点から排気口の位置</label>
         <select id="position2">
@@ -283,17 +229,14 @@ button:disabled {
           <option value="右">右</option>
         </select>
       </div>
-
       <div class="input-row">
         <label for="y2">基準点からの高さ（Y座標）</label>
         <input id="y2" type="number" step="any" placeholder="mm" value="">
       </div>
-
       <div class="input-row">
         <label for="z2">基準点からの奥行（Z座標）</label>
         <input id="z2" type="number" step="any" placeholder="mm" value="">
       </div>
-
       <div class="input-row">
         <label for="direction2">排気ダクトの向き</label>
         <select id="direction2">
@@ -301,9 +244,7 @@ button:disabled {
           <option value="後方（背面取付）">後方（背面取付）</option>
         </select>
       </div>
-
     </div>
-
     <div class="image-area">
       <img
         src="ダクト接続位置.png"
@@ -314,11 +255,7 @@ button:disabled {
   </div>
 </div>
 
-<button
-  id="judgeButton"
-  type="button"
-  onclick="judgeInstallation()"
->
+<button id="judgeButton" type="button" onclick="judgeInstallation()">
   設置可否を判定
 </button>
 
@@ -326,28 +263,16 @@ button:disabled {
   座標と向きを入力してください
 </div>
 
-<!-- 右隅に小さく配置する管理用エリア -->
 <div style="display: flex; justify-content: flex-end; align-items: flex-start; margin-top: 15px;">
   <div style="text-align: right;">
     <div style="margin-bottom: 4px; display: flex; align-items: center; justify-content: flex-end; gap: 8px;">
       <span id="savedCount" style="font-size: 12px; color: #666;">（保存済み件数: 0件）</span>
-      <button
-        type="button"
-        onclick="downloadCSV()"
-        style="width: auto; padding: 6px 12px; font-size: 13px; background-color: #4CAF50;"
-      >
+      <button type="button" onclick="downloadCSV()" style="width: auto; padding: 6px 12px; font-size: 13px; background-color: #4CAF50;">
         蓄積データをCSVでダウンロード
       </button>
-      <button
-        type="button"
-        onclick="clearSavedData()"
-        style="width: auto; padding: 6px 10px; font-size: 12px; background-color: #d9534f;"
-      >
+      <button type="button" onclick="clearSavedData()" style="width: auto; padding: 6px 10px; font-size: 12px; background-color: #d9534f;">
         蓄積データをクリア
       </button>
-    </div>
-    <div style="font-size: 11px; color: #d9534f;">
-      ※管理者以外は触らないでください。
     </div>
   </div>
 </div>
@@ -355,130 +280,113 @@ button:disabled {
 <div id="saveStatus"></div>
 
 <script>
-// Z軸ごとの角度と面積データマップ
 const Z_ANGLE_AREA_DATA = {
   180: [
-    { angle: 0.00, area: 26550 }, { angle: 1.59, area: 26550 }, { angle: 3.18, area: 26550 }, { angle: 4.76, area: 26550 },
-    { angle: 6.34, area: 26550 }, { angle: 7.92, area: 26550 }, { angle: 9.46, area: 26550 }, { angle: 11.00, area: 26550 },
-    { angle: 12.53, area: 26100 }, { angle: 14.04, area: 26100 }, { angle: 15.54, area: 26100 }, { angle: 17.03, area: 26100 },
-    { angle: 18.50, area: 26100 }, { angle: 19.95, area: 26100 }, { angle: 21.38, area: 26100 }, { angle: 22.80, area: 25650 },
-    { angle: 24.20, area: 25650 }, { angle: 25.57, area: 25650 }, { angle: 26.93, area: 25650 }, { angle: 28.27, area: 25200 },
-    { angle: 29.59, area: 25200 }, { angle: 30.89, area: 24750 }, { angle: 32.17, area: 24300 }, { angle: 33.42, area: 24300 },
-    { angle: 34.66, area: 23850 }, { angle: 35.87, area: 23400 }, { angle: 37.07, area: 23400 }, { angle: 38.24, area: 22950 },
-    { angle: 39.39, area: 22500 }, { angle: 40.52, area: 22050 }, { angle: 41.63, area: 22050 }, { angle: 42.71, area: 21150 },
-    { angle: 43.78, area: 20700 }, { angle: 44.82, area: 20250 }, { angle: 45.84, area: 19800 }, { angle: 46.84, area: 19350 },
-    { angle: 47.82, area: 18900 }, { angle: 48.78, area: 18000 }, { angle: 49.71, area: 17550 }, { angle: 50.62, area: 16650 },
-    { angle: 51.51, area: 15750 }, { angle: 52.38, area: 15300 }, { angle: 53.23, area: 14400 }, { angle: 54.05, area: 13500 },
-    { angle: 54.86, area: 12150 }, { angle: 55.64, area: 10800 }, { angle: 56.40, area: 9900 }, { angle: 57.14, area: 9450 },
-    { angle: 57.86, area: 9450 }, { angle: 58.56, area: 9450 }
+    { angle: 0, area: 26550 }, { angle: 1.5911, area: 26560 }, { angle: 3.1798, area: 26590 }, { angle: 4.7636, area: 26642 },
+    { angle: 6.3402, area: 26713 }, { angle: 7.9072, area: 26804 }, { angle: 9.4623, area: 26916 }, { angle: 11.0035, area: 27047 },
+    { angle: 12.5288, area: 26736 }, { angle: 14.0362, area: 26903 }, { angle: 15.5241, area: 27088 }, { angle: 16.9908, area: 27291 },
+    { angle: 18.4349, area: 27511 }, { angle: 19.8552, area: 27749 }, { angle: 21.2505, area: 28004 }, { angle: 22.6199, area: 27787 },
+    { angle: 23.9625, area: 28069 }, { angle: 25.2777, area: 28366 }, { angle: 26.5651, area: 28677 }, { angle: 27.8241, area: 28494 },
+    { angle: 29.0546, area: 28827 }, { angle: 30.2564, area: 28653 }, { angle: 31.4296, area: 28478 }, { angle: 32.5741, area: 28836 },
+    { angle: 33.6901, area: 28664 }, { angle: 34.7778, area: 28488 }, { angle: 35.8377, area: 28864 }, { angle: 36.8699, area: 28687 },
+    { angle: 37.875, area: 28504 }, { angle: 38.8534, area: 28314 }, { angle: 39.8056, area: 28702 }, { angle: 40.7321, area: 27910 },
+    { angle: 41.6335, area: 27695 }, { angle: 42.5104, area: 27470 }, { angle: 43.3634, area: 27234 }, { angle: 44.1931, area: 26987 },
+    { angle: 45, area: 26728 }, { angle: 45.7848, area: 25811 }, { angle: 46.5482, area: 25518 }, { angle: 47.2906, area: 24547 },
+    { angle: 48.0128, area: 23543 }, { angle: 48.7153, area: 23188 }, { angle: 49.3987, area: 22126 }, { angle: 50.0636, area: 21030 },
+    { angle: 50.7106, area: 19187 }, { angle: 51.3402, area: 17288 }, { angle: 51.953, area: 16063 }, { angle: 52.5494, area: 15540 },
+    { angle: 53.1301, area: 15750 }, { angle: 53.6955, area: 15960 }
   ],
   170: [
-    { angle: 0.00, area: 25925 }, { angle: 1.68, area: 25925 }, { angle: 3.37, area: 25925 }, { angle: 5.05, area: 25925 },
-    { angle: 6.72, area: 25500 }, { angle: 8.38, area: 25500 }, { angle: 10.04, area: 25500 }, { angle: 11.68, area: 25500 },
-    { angle: 13.32, area: 25500 }, { angle: 14.93, area: 25500 }, { angle: 16.54, area: 25500 }, { angle: 18.13, area: 25075 },
-    { angle: 19.70, area: 25075 }, { angle: 21.25, area: 25075 }, { angle: 22.78, area: 25075 }, { angle: 24.30, area: 25075 },
-    { angle: 25.79, area: 25075 }, { angle: 27.26, area: 24650 }, { angle: 28.71, area: 24650 }, { angle: 30.13, area: 24650 },
-    { angle: 31.54, area: 24650 }, { angle: 32.91, area: 24225 }, { angle: 34.26, area: 24225 }, { angle: 35.59, area: 24225 },
-    { angle: 36.87, area: 24225 }, { angle: 38.14, area: 23800 }, { angle: 39.38, area: 23800 }, { angle: 40.59, area: 23375 },
-    { angle: 41.77, area: 22525 }, { angle: 42.92, area: 21675 }, { angle: 44.05, area: 21250 }, { angle: 45.15, area: 20825 },
-    { angle: 46.22, area: 20400 }, { angle: 47.26, area: 19975 }, { angle: 48.28, area: 19550 }, { angle: 49.27, area: 19125 },
-    { angle: 50.24, area: 18700 }, { angle: 51.18, area: 17850 }, { angle: 52.09, area: 17425 }, { angle: 52.98, area: 17000 },
-    { angle: 53.84, area: 16150 }, { angle: 54.68, area: 15300 }, { angle: 55.49, area: 15300 }, { angle: 56.28, area: 14450 },
-    { angle: 57.04, area: 12750 }, { angle: 57.78, area: 11900 }, { angle: 58.50, area: 10625 }, { angle: 59.20, area: 9775 },
-    { angle: 59.87, area: 8925 }, { angle: 60.52, area: 8925 }
+    { angle: 0, area: 25925 }, { angle: 1.6847, area: 25936 }, { angle: 3.3665, area: 25969 }, { angle: 5.0425, area: 26025 },
+    { angle: 6.7098, area: 25675 }, { angle: 8.3659, area: 25774 }, { angle: 10.008, area: 25894 }, { angle: 11.6336, area: 26034 },
+    { angle: 13.2405, area: 26196 }, { angle: 14.8265, area: 26378 }, { angle: 16.3895, area: 26580 }, { angle: 17.9279, area: 26354 },
+    { angle: 19.44, area: 26590 }, { angle: 20.9245, area: 26845 }, { angle: 22.3801, area: 27117 }, { angle: 23.8059, area: 27406 },
+    { angle: 25.2011, area: 27712 }, { angle: 26.5651, area: 27559 }, { angle: 27.8973, area: 27891 }, { angle: 29.1975, area: 28237 },
+    { angle: 30.4655, area: 28598 }, { angle: 31.7014, area: 28473 }, { angle: 32.9052, area: 28854 }, { angle: 34.0772, area: 29247 },
+    { angle: 35.2176, area: 29652 }, { angle: 36.3268, area: 29541 }, { angle: 37.4054, area: 29961 }, { angle: 38.4537, area: 29848 },
+    { angle: 39.4725, area: 29180 }, { angle: 40.4622, area: 28488 }, { angle: 41.4237, area: 28339 }, { angle: 42.3575, area: 28181 },
+    { angle: 43.2643, area: 28014 }, { angle: 44.1449, area: 27836 }, { angle: 45, area: 27647 }, { angle: 45.8303, area: 27447 },
+    { angle: 46.6366, area: 27234 }, { angle: 47.4195, area: 26380 }, { angle: 48.1798, area: 26132 }, { angle: 48.9182, area: 25869 },
+    { angle: 49.6355, area: 24936 }, { angle: 50.3322, area: 23968 }, { angle: 51.009, area: 24316 }, { angle: 51.6667, area: 23297 },
+    { angle: 52.3058, area: 20852 }, { angle: 52.9269, area: 19740 }, { angle: 53.5308, area: 17875 }, { angle: 54.1179, area: 16677 },
+    { angle: 54.6888, area: 15440 }, { angle: 55.2441, area: 15655 }
   ],
   160: [
-    { angle: 0.0, area: 27200 }, { angle: 0.9, area: 27200 }, { angle: 1.8, area: 27200 }, { angle: 2.7, area: 26775 },
-    { angle: 3.6, area: 26775 }, { angle: 4.5, area: 26775 }, { angle: 5.5, area: 26350 }, { angle: 6.4, area: 26350 },
-    { angle: 7.5, area: 25925 }, { angle: 8.4, area: 25925 }, { angle: 9.4, area: 25925 }, { angle: 10.5, area: 25500 },
-    { angle: 11.3, area: 25500 }, { angle: 12.2, area: 25500 }, { angle: 13.1, area: 25500 }, { angle: 14.0, area: 25500 },
-    { angle: 14.9, area: 25500 }, { angle: 15.8, area: 25500 }, { angle: 16.9, area: 25075 }, { angle: 17.8, area: 25075 },
-    { angle: 18.9, area: 24650 }, { angle: 19.8, area: 24650 }, { angle: 20.9, area: 24225 }, { angle: 21.8, area: 24225 },
-    { angle: 22.9, area: 23800 }, { angle: 23.8, area: 23800 }, { angle: 25.0, area: 23375 }, { angle: 26.2, area: 22950 },
-    { angle: 27.0, area: 22950 }, { angle: 28.2, area: 22525 }, { angle: 29.4, area: 22100 }, { angle: 30.2, area: 22100 },
-    { angle: 31.4, area: 21675 }, { angle: 32.6, area: 21250 }, { angle: 33.8, area: 20825 }, { angle: 35.1, area: 20400 },
-    { angle: 36.3, area: 19975 }, { angle: 37.6, area: 19550 }, { angle: 38.8, area: 19125 }, { angle: 40.7, area: 18275 },
-    { angle: 43.6, area: 17000 }, { angle: 44.6, area: 16575 }, { angle: 45.6, area: 16150 }, { angle: 43.8, area: 16575 },
-    { angle: 49.2, area: 14450 }, { angle: 51.3, area: 13600 }, { angle: 54.5, area: 12325 }, { angle: 56.7, area: 11475 },
-    { angle: 60.3, area: 10200 }, { angle: 63.9, area: 8925 }
+    { angle: 0, area: 25600 }, { angle: 1.7899, area: 25612 }, { angle: 3.5763, area: 25649 }, { angle: 5.3558, area: 25310 },
+    { angle: 7.125, area: 25396 }, { angle: 8.8807, area: 25505 }, { angle: 10.6197, area: 25232 }, { angle: 12.3391, area: 25386 },
+    { angle: 14.0362, area: 25150 }, { angle: 15.7086, area: 25346 }, { angle: 17.354, area: 25563 }, { angle: 18.9704, area: 25378 },
+    { angle: 20.556, area: 25632 }, { angle: 22.1094, area: 25904 }, { angle: 23.6294, area: 26196 }, { angle: 25.1148, area: 26505 },
+    { angle: 26.5651, area: 26832 }, { angle: 27.9795, area: 27176 }, { angle: 29.3578, area: 27077 }, { angle: 30.6997, area: 27446 },
+    { angle: 32.0054, area: 27358 }, { angle: 33.2749, area: 27749 }, { angle: 34.5085, area: 27668 }, { angle: 35.7067, area: 28078 },
+    { angle: 36.8699, area: 28000 }, { angle: 37.9987, area: 28425 }, { angle: 39.0939, area: 28346 }, { angle: 40.156, area: 28261 },
+    { angle: 41.1859, area: 28701 }, { angle: 42.1844, area: 28610 }, { angle: 43.1524, area: 28511 }, { angle: 44.0906, area: 28959 },
+    { angle: 45, area: 28849 }, { angle: 45.8814, area: 28729 }, { angle: 46.7357, area: 28597 }, { angle: 47.5638, area: 28454 },
+    { angle: 48.3665, area: 28297 }, { angle: 49.1446, area: 28128 }, { angle: 49.8991, area: 27944 }, { angle: 50.6307, area: 27115 },
+    { angle: 51.3402, area: 25612 }, { angle: 52.0284, area: 25354 }, { angle: 52.6961, area: 25080 }, { angle: 53.3439, area: 26130 },
+    { angle: 53.9726, area: 23122 }, { angle: 54.5829, area: 22087 }, { angle: 55.1755, area: 20312 }, { angle: 55.751, area: 19190 },
+    { angle: 56.3099, area: 17306 }, { angle: 56.853, area: 15362 }
   ],
   150: [
-    { angle: 0.0, area: 24375 }, { angle: 0.9, area: 24000 }, { angle: 1.8, area: 24000 }, { angle: 2.7, area: 24000 },
-    { angle: 3.6, area: 23625 }, { angle: 4.5, area: 23625 }, { angle: 5.4, area: 23625 }, { angle: 6.3, area: 23625 },
-    { angle: 7.2, area: 23625 }, { angle: 8.1, area: 23250 }, { angle: 9.0, area: 23250 }, { angle: 9.9, area: 23250 },
-    { angle: 10.8, area: 22875 }, { angle: 11.7, area: 22875 }, { angle: 12.6, area: 22875 }, { angle: 13.5, area: 22875 },
-    { angle: 14.4, area: 22875 }, { angle: 15.3, area: 22875 }, { angle: 16.2, area: 22875 }, { angle: 17.1, area: 22875 },
-    { angle: 18.0, area: 22500 }, { angle: 18.9, area: 22500 }, { angle: 19.8, area: 22500 }, { angle: 20.7, area: 22500 },
-    { angle: 21.6, area: 22500 }, { angle: 22.5, area: 22500 }, { angle: 23.4, area: 22500 }, { angle: 24.3, area: 22125 },
-    { angle: 25.2, area: 22125 }, { angle: 26.1, area: 22125 }, { angle: 27.0, area: 21750 }, { angle: 27.9, area: 21375 },
-    { angle: 28.8, area: 21375 }, { angle: 29.7, area: 21000 }, { angle: 30.6, area: 20625 }, { angle: 31.5, area: 20250 },
-    { angle: 32.4, area: 19875 }, { angle: 33.3, area: 19500 }, { angle: 34.2, area: 19125 }, { angle: 35.2, area: 18375 },
-    { angle: 36.4, area: 17625 }, { angle: 37.7, area: 16875 }, { angle: 40.8, area: 15375 }, { angle: 43.6, area: 14250 },
-    { angle: 45.6, area: 13500 }, { angle: 47.8, area: 12750 }, { angle: 50.0, area: 12000 }, { angle: 53.5, area: 10875 },
-    { angle: 55.9, area: 10125 }, { angle: 59.4, area: 9000 }
+    { angle: 0, area: 24375 }, { angle: 1.9092, area: 24013 }, { angle: 3.8141, area: 24053 }, { angle: 5.7106, area: 24119 },
+    { angle: 7.5946, area: 23834 }, { angle: 9.4623, area: 23950 }, { angle: 11.3099, area: 24092 }, { angle: 13.134, area: 24259 },
+    { angle: 14.9314, area: 24450 }, { angle: 16.6992, area: 24273 }, { angle: 18.4349, area: 24507 }, { angle: 20.1363, area: 24763 },
+    { angle: 21.8014, area: 24637 }, { angle: 23.4287, area: 24930 }, { angle: 25.0169, area: 25243 }, { angle: 26.5651, area: 25575 },
+    { angle: 28.0725, area: 25925 }, { angle: 29.5388, area: 26292 }, { angle: 30.9638, area: 26676 }, { angle: 32.3474, area: 27076 },
+    { angle: 33.6901, area: 27041 }, { angle: 34.992, area: 27464 }, { angle: 36.2538, area: 27901 }, { angle: 37.4762, area: 28351 },
+    { angle: 38.6598, area: 28814 }, { angle: 39.8056, area: 29288 }, { angle: 40.9144, area: 29774 }, { angle: 41.9872, area: 29766 },
+    { angle: 43.0251, area: 30264 }, { angle: 44.029, area: 30772 }, { angle: 45, area: 30759 }, { angle: 45.9392, area: 30736 },
+    { angle: 46.8476, area: 31252 }, { angle: 47.7263, area: 31218 }, { angle: 48.5763, area: 31173 }, { angle: 49.3987, area: 31115 },
+    { angle: 50.1944, area: 31045 }, { angle: 50.9645, area: 30962 }, { angle: 51.7098, area: 30864 }, { angle: 52.4314, area: 30137 },
+    { angle: 53.1301, area: 29375 }, { angle: 53.8068, area: 28576 }, { angle: 54.4623, area: 26452 }, { angle: 55.0975, area: 24904 },
+    { angle: 55.7131, area: 23964 }, { angle: 56.3099, area: 22985 }, { angle: 56.8887, area: 21967 }, { angle: 57.45, area: 20212 },
+    { angle: 57.9946, area: 19103 }, { angle: 58.5232, area: 17236 }
   ],
   140: [
-    { angle: 0.0, area: 22750 }, { angle: 2.0, area: 22750 }, { angle: 4.1, area: 22750 }, { angle: 6.1, area: 22750 },
-    { angle: 8.1, area: 22750 }, { angle: 10.1, area: 22750 }, { angle: 12.1, area: 22400 }, { angle: 14.0, area: 22400 },
-    { angle: 16.0, area: 22400 }, { angle: 17.9, area: 22400 }, { angle: 19.8, area: 22050 }, { angle: 21.6, area: 22050 },
-    { angle: 23.4, area: 22050 }, { angle: 25.2, area: 21700 }, { angle: 26.6, area: 21700 }, { angle: 28.3, area: 21350 },
-    { angle: 29.7, area: 21350 }, { angle: 31.2, area: 21350 }, { angle: 32.7, area: 21000 }, { angle: 34.1, area: 21000 },
-    { angle: 35.5, area: 20650 }, { angle: 36.9, area: 20650 }, { angle: 38.2, area: 20300 }, { angle: 39.5, area: 20300 },
-    { angle: 40.8, area: 19950 }, { angle: 42.0, area: 19950 }, { angle: 43.2, area: 19600 }, { angle: 44.4, area: 19600 },
-    { angle: 45.0, area: 19250 }, { angle: 46.7, area: 18900 }, { angle: 47.9, area: 18900 }, { angle: 48.9, area: 18550 },
-    { angle: 50.0, area: 18200 }, { angle: 51.0, area: 17850 }, { angle: 51.9, area: 17500 }, { angle: 52.8, area: 17150 },
-    { angle: 53.7, area: 16800 }, { angle: 54.6, area: 16450 }, { angle: 55.4, area: 16100 }, { angle: 56.2, area: 15750 },
-    { angle: 57.0, area: 15400 }, { angle: 57.7, area: 14700 }, { angle: 58.4, area: 14350 }, { angle: 59.1, area: 13650 },
-    { angle: 59.7, area: 13300 }, { angle: 60.4, area: 12600 }, { angle: 61.0, area: 11900 }, { angle: 61.6, area: 11200 },
-    { angle: 62.1, area: 10500 }, { angle: 62.7, area: 9450 }
+    { angle: 0, area: 22750 }, { angle: 2.0454, area: 22764 }, { angle: 4.0856, area: 22807 }, { angle: 6.1155, area: 22880 },
+    { angle: 8.1301, area: 22980 }, { angle: 10.1247, area: 23099 }, { angle: 12.0948, area: 22908 }, { angle: 14.0362, area: 23089 },
+    { angle: 15.9454, area: 23296 }, { angle: 17.8189, area: 23528 }, { angle: 19.6538, area: 23414 }, { angle: 21.4477, area: 23690 },
+    { angle: 23.1986, area: 23989 }, { angle: 24.9048, area: 23924 }, { angle: 26.5651, area: 24261 }, { angle: 28.1786, area: 24220 },
+    { angle: 29.7449, area: 24589 }, { angle: 31.2637, area: 24976 }, { angle: 32.7352, area: 24964 }, { angle: 34.1597, area: 25378 },
+    { angle: 35.5377, area: 25376 }, { angle: 36.8699, area: 25812 }, { angle: 38.1572, area: 25816 }, { angle: 39.4007, area: 26270 },
+    { angle: 40.6013, area: 26275 }, { angle: 41.7603, area: 26744 }, { angle: 42.8789, area: 26746 }, { angle: 43.9584, area: 27228 },
+    { angle: 45, area: 27223 }, { angle: 46.0051, area: 27210 }, { angle: 46.9749, area: 27699 }, { angle: 47.9108, area: 27674 },
+    { angle: 48.8141, area: 27638 }, { angle: 49.6859, area: 27589 }, { angle: 50.5275, area: 27528 }, { angle: 51.3402, area: 27453 },
+    { angle: 52.125, area: 27364 }, { angle: 52.8831, area: 27260 }, { angle: 53.6156, area: 27140 }, { angle: 54.3236, area: 27005 },
+    { angle: 55.008, area: 26854 }, { angle: 55.6698, area: 26065 }, { angle: 56.3099, area: 25869 }, { angle: 56.9293, area: 25014 },
+    { angle: 57.5288, area: 24772 }, { angle: 58.1092, area: 23850 }, { angle: 58.6713, area: 22886 }, { angle: 59.2159, area: 21883 },
+    { angle: 59.7436, area: 20838 }, { angle: 60.2551, area: 19047 }
   ],
   130: [
-    { angle: 0.0, area: 22100 }, { angle: 2.2, area: 22100 }, { angle: 4.4, area: 22100 }, { angle: 6.6, area: 21775 },
-    { angle: 8.7, area: 21775 }, { angle: 10.9, area: 21775 }, { angle: 13.0, area: 21450 }, { angle: 15.1, area: 21450 },
-    { angle: 17.1, area: 21450 }, { angle: 19.1, area: 21125 }, { angle: 21.0, area: 21125 }, { angle: 22.9, area: 21125 },
-    { angle: 24.8, area: 20800 }, { angle: 26.6, area: 20800 }, { angle: 28.3, area: 20475 }, { angle: 30.0, area: 20475 },
-    { angle: 31.6, area: 20150 }, { angle: 33.2, area: 20150 }, { angle: 34.7, area: 20150 }, { angle: 36.1, area: 19825 },
-    { angle: 37.5, area: 19825 }, { angle: 38.9, area: 19500 }, { angle: 40.2, area: 19500 }, { angle: 41.5, area: 19175 },
-    { angle: 42.7, area: 18850 }, { angle: 43.9, area: 18850 }, { angle: 45.0, area: 18525 }, { angle: 46.1, area: 18525 },
-    { angle: 47.1, area: 18200 }, { angle: 48.1, area: 18200 }, { angle: 49.1, area: 17875 }, { angle: 50.0, area: 17550 },
-    { angle: 50.9, area: 17225 }, { angle: 51.7, area: 16900 }, { angle: 52.5, area: 16575 }, { angle: 53.3, area: 16250 },
-    { angle: 54.0, area: 16250 }, { angle: 54.7, area: 15925 }, { angle: 55.4, area: 15600 }, { angle: 56.1, area: 14950 },
-    { angle: 56.7, area: 14625 }, { angle: 57.3, area: 14300 }, { angle: 57.9, area: 13975 }, { angle: 58.5, area: 13325 },
-    { angle: 59.0, area: 13000 }, { angle: 59.5, area: 12350 }, { angle: 60.1, area: 11700 }, { angle: 60.6, area: 11050 },
-    { angle: 61.0, area: 10400 }, { angle: 61.5, area: 9425 }
+    { angle: 0, area: 22100 }, { angle: 2.2026, area: 22116 }, { angle: 4.3987, area: 22165 }, { angle: 6.5819, area: 21919 },
+    { angle: 8.7462, area: 22031 }, { angle: 10.8855, area: 22173 }, { angle: 12.9946, area: 22013 }, { angle: 15.0685, area: 22213 },
+    { angle: 17.1027, area: 22442 }, { angle: 19.0935, area: 22354 }, { angle: 21.0375, area: 22633 }, { angle: 22.9321, area: 22937 },
+    { angle: 24.7751, area: 22908 }, { angle: 26.5651, area: 23255 }, { angle: 28.3008, area: 23254 }, { angle: 29.9816, area: 23638 },
+    { angle: 31.6075, area: 23659 }, { angle: 33.1785, area: 24074 }, { angle: 34.6952, area: 24507 }, { angle: 36.1582, area: 24554 },
+    { angle: 37.5686, area: 25011 }, { angle: 38.9275, area: 25066 }, { angle: 40.2364, area: 25544 }, { angle: 41.4965, area: 25600 },
+    { angle: 42.7094, area: 25653 }, { angle: 43.8767, area: 26150 }, { angle: 45, area: 26198 }, { angle: 46.0809, area: 26706 },
+    { angle: 47.1211, area: 26746 }, { angle: 48.1221, area: 27264 }, { angle: 49.0856, area: 27292 }, { angle: 50.0131, area: 27310 },
+    { angle: 50.9061, area: 27315 }, { angle: 51.7662, area: 27307 }, { angle: 52.5946, area: 27286 }, { angle: 53.3929, area: 27250 },
+    { angle: 54.1623, area: 27754 }, { angle: 54.9042, area: 27698 }, { angle: 55.6197, area: 27626 }, { angle: 56.3099, area: 26951 },
+    { angle: 56.9761, area: 26835 }, { angle: 57.6193, area: 26701 }, { angle: 58.2405, area: 26550 }, { angle: 58.8407, area: 25752 },
+    { angle: 59.4208, area: 25553 }, { angle: 59.9816, area: 24686 }, { angle: 60.5241, area: 23777 }, { angle: 61.049, area: 22827 },
+    { angle: 61.5571, area: 21835 }, { angle: 62.049, area: 20108 }
   ],
   120: [
-    { angle: 0.0, area: 20400 }, { angle: 2.4, area: 20400 }, { angle: 4.8, area: 20400 }, { angle: 7.1, area: 20400 },
-    { angle: 9.5, area: 20400 }, { angle: 11.7, area: 20400 }, { angle: 14.0, area: 20400 }, { angle: 16.3, area: 20400 },
-    { angle: 18.4, area: 20100 }, { angle: 20.6, area: 20100 }, { angle: 22.6, area: 20100 }, { angle: 24.6, area: 20100 },
-    { angle: 26.6, area: 19800 }, { angle: 28.5, area: 19800 }, { angle: 30.3, area: 19800 }, { angle: 32.0, area: 19500 },
-    { angle: 33.7, area: 19500 }, { angle: 35.3, area: 19500 }, { angle: 36.9, area: 19200 }, { angle: 38.4, area: 19200 },
-    { angle: 39.8, area: 19200 }, { angle: 41.2, area: 18900 }, { angle: 42.5, area: 18900 }, { angle: 43.8, area: 18600 },
-    { angle: 45.0, area: 18600 }, { angle: 46.2, area: 18000 }, { angle: 47.3, area: 17700 }, { angle: 48.4, area: 17400 },
-    { angle: 49.4, area: 17400 }, { angle: 50.4, area: 17100 }, { angle: 51.3, area: 16800 }, { angle: 52.2, area: 16800 },
-    { angle: 53.1, area: 16500 }, { angle: 53.9, area: 16200 }, { angle: 54.7, area: 15900 }, { angle: 55.4, area: 15600 },
-    { angle: 56.1, area: 15600 }, { angle: 56.8, area: 15300 }, { angle: 57.5, area: 15000 }, { angle: 58.1, area: 14700 },
-    { angle: 58.7, area: 14100 }, { angle: 59.3, area: 13800 }, { angle: 59.9, area: 13500 }, { angle: 60.4, area: 13200 },
-    { angle: 60.9, area: 12600 }, { angle: 61.4, area: 12300 }, { angle: 61.9, area: 11700 }, { angle: 62.4, area: 11100 },
-    { angle: 62.8, area: 10200 }, { angle: 63.2, area: 9600 }
+    { angle: 0, area: 20400 }, { angle: 2.3859, area: 20417 }, { angle: 4.7636, area: 20470 }, { angle: 7.125, area: 20558 },
+    { angle: 9.4623, area: 20681 }, { angle: 11.7683, area: 20838 }, { angle: 14.0362, area: 21027 }, { angle: 16.2602, area: 21250 },
+    { angle: 18.4349, area: 21187 }, { angle: 20.556, area: 21466 }, { angle: 22.6199, area: 21775 }, { angle: 24.6236, area: 22110 },
+    { angle: 26.5651, area: 22137 }, { angle: 28.4429, area: 22518 }, { angle: 30.2564, area: 22922 }, { angle: 32.0054, area: 22995 },
+    { angle: 33.6901, area: 23436 }, { angle: 35.3112, area: 23896 }, { angle: 36.8699, area: 24000 }, { angle: 38.3675, area: 24488 },
+    { angle: 39.8056, area: 24992 }, { angle: 41.1859, area: 25113 }, { angle: 42.5104, area: 25639 }, { angle: 43.7811, area: 25762 },
+    { angle: 45, area: 26304 }, { angle: 46.1691, area: 25991 }, { angle: 47.2906, area: 26095 }, { angle: 48.3665, area: 26190 },
+    { angle: 49.3987, area: 26736 }, { angle: 50.3893, area: 26820 }, { angle: 51.3402, area: 26893 }, { angle: 52.2532, area: 27443 },
+    { angle: 53.1301, area: 27500 }, { angle: 53.9726, area: 27542 }, { angle: 54.7824, area: 27571 }, { angle: 55.561, area: 27584 },
+    { angle: 56.3099, area: 28123 }, { angle: 57.0306, area: 28115 }, { angle: 57.7244, area: 28090 }, { angle: 58.3925, area: 28048 },
+    { angle: 59.0362, area: 27405 }, { angle: 59.6568, area: 27317 }, { angle: 60.2551, area: 27210 }, { angle: 60.8324, area: 27084 },
+    { angle: 61.3895, area: 26312 }, { angle: 61.9275, area: 26137 }, { angle: 62.4472, area: 25293 }, { angle: 62.9494, area: 24407 },
+    { angle: 63.4349, area: 22807 }, { angle: 63.9046, area: 21824 }
   ]
 };
-
-const MAPPED_DATA = [
-  { x: 0, angle: 0.00 }, { x: 5, angle: 1.68 }, { x: 10, angle: 3.37 }, { x: 15, angle: 5.05 },
-  { x: 20, angle: 6.72 }, { x: 25, angle: 8.38 }, { x: 30, angle: 10.04 }, { x: 35, angle: 11.68 },
-  { x: 40, angle: 13.32 }, { x: 45, angle: 14.93 }, { x: 50, angle: 16.54 }, { x: 55, angle: 18.13 },
-  { x: 60, angle: 19.70 }, { x: 65, angle: 21.25 }, { x: 70, angle: 22.78 }, { x: 75, angle: 24.30 },
-  { x: 80, angle: 25.79 }, { x: 85, angle: 27.26 }, { x: 90, angle: 28.71 }, { x: 95, angle: 30.13 },
-  { x: 100, angle: 31.54 }, { x: 105, angle: 32.91 }, { x: 110, angle: 34.26 }, { x: 115, angle: 35.59 },
-  { x: 120, angle: 36.87 }, { x: 125, angle: 38.14 }, { x: 130, angle: 39.38 }, { x: 135, angle: 40.59 },
-  { x: 140, angle: 41.77 }, { x: 145, angle: 42.92 }, { x: 150, angle: 44.05 }, { x: 155, angle: 45.15 },
-  { x: 160, angle: 46.22 }, { x: 165, angle: 47.26 }, { x: 170, angle: 48.28 }, { x: 175, angle: 49.27 },
-  { x: 180, angle: 50.24 }, { x: 185, angle: 51.18 }, { x: 190, angle: 52.09 }, { x: 195, angle: 52.98 },
-  { x: 200, angle: 53.84 }, { x: 205, angle: 54.68 }, { x: 210, angle: 55.49 }, { x: 215, angle: 56.28 },
-  { x: 220, angle: 57.04 }, { x: 225, angle: 57.78 }, { x: 230, angle: 58.50 }, { x: 235, angle: 59.20 },
-  { x: 240, angle: 59.87 }, { x: 245, angle: 60.52 }
-];
 
 document.addEventListener("DOMContentLoaded", () => {
   updateSavedCount();
@@ -498,17 +406,30 @@ function downloadCSV() {
     alert("保存されたデータがまだありません。");
     return;
   }
+  
+  // BOM付きCSV（Excelで開いた際の文字化け防止）
   let csvContent = "\uFEFF" + "日時,ポジション1,X1,Y1,Z1,ポジション2,X2,Y2,Z2,向き2,基準面積,実測面積,角度,判定結果\n";
+  
   savedList.forEach(item => {
     let row = [
       `"${item.timestamp}"`,
-      `"${item.position1}"`, item.x1, item.y1, item.z1,
-      `"${item.position2}"`, item.x2, item.y2, item.z2, `"${item.direction2}"`,
-      item.standardArea, item.actualAreaMm2, item.angleDeg,
+      `"${item.position1}"`,
+      item.x1,
+      item.y1,
+      item.z1,
+      `"${item.position2}"`,
+      item.x2,
+      item.y2,
+      item.z2,
+      `"${item.direction2}"`,
+      item.standardArea,
+      item.actualAreaMm2,
+      item.angleDeg,
       `"${item.result}"`
     ].join(",");
     csvContent += row + "\n";
   });
+
   let blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
   let url = URL.createObjectURL(blob);
   let a = document.createElement("a");
@@ -517,6 +438,7 @@ function downloadCSV() {
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
+  URL.revokeObjectURL(url);
 }
 
 function clearSavedData() {
@@ -549,26 +471,25 @@ function getTableDataForZAndAngle(zVal, inputAngle) {
   const angleAreaTable = Z_ANGLE_AREA_DATA[targetZ] || Z_ANGLE_AREA_DATA[170];
   const maxTableAngle = angleAreaTable[angleAreaTable.length - 1].angle;
 
-  if (inputAngle > maxTableAngle) {
-    return {
-      exceeded: true,
-      area: angleAreaTable[angleAreaTable.length - 1].area
-    };
-  }
+  let rawArea = angleAreaTable[angleAreaTable.length - 1].area;
 
-  if (inputAngle <= angleAreaTable[0].angle) {
-    return { exceeded: false, area: angleAreaTable[0].area };
-  }
-
-  for (let i = 0; i < angleAreaTable.length - 1; i++) {
-    const lower = angleAreaTable[i];
-    const upper = angleAreaTable[i + 1];
-    if (inputAngle >= lower.angle && inputAngle <= upper.angle) {
-      return { exceeded: false, area: upper.area };
+  if (inputAngle >= maxTableAngle) {
+    rawArea = angleAreaTable[angleAreaTable.length - 1].area;
+  } else if (inputAngle <= angleAreaTable[0].angle) {
+    rawArea = angleAreaTable[0].area;
+  } else {
+    for (let i = 0; i < angleAreaTable.length - 1; i++) {
+      const lower = angleAreaTable[i];
+      const upper = angleAreaTable[i + 1];
+      if (inputAngle >= lower.angle && inputAngle <= upper.angle) {
+        const ratio = (inputAngle - lower.angle) / (upper.angle - lower.angle);
+        rawArea = lower.area + (upper.area - lower.area) * ratio;
+        break;
+      }
     }
   }
 
-  return { exceeded: false, area: angleAreaTable[angleAreaTable.length - 1].area };
+  return Math.floor(rawArea);
 }
 
 function judgeInstallation() {
@@ -609,76 +530,55 @@ function judgeInstallation() {
   else if (position2 === "一致") x2 = 0;
   else if (position2 === "右") x2 = Math.abs(x2Val);
 
-  const yDiff = Math.abs(y1 - y2);
-  const xDiff = Math.abs(x2 - x1);
-  let angleDeg = 0.00;
-  
-  const exactMatch = MAPPED_DATA.find(d => d.x === xDiff);
-  if (exactMatch) {
-    angleDeg = exactMatch.angle;
-  } else if (xDiff <= 0) {
-    angleDeg = 0.00;
-  } else if (xDiff >= 245) {
-    angleDeg = 60.52;
-  } else {
-    for (let i = 0; i < MAPPED_DATA.length - 1; i++) {
-      if (xDiff > MAPPED_DATA[i].x && xDiff < MAPPED_DATA[i+1].x) {
-        const xLow = MAPPED_DATA[i].x;
-        const xHigh = MAPPED_DATA[i+1].x;
-        const aLow = MAPPED_DATA[i].angle;
-        const aHigh = MAPPED_DATA[i+1].angle;
-        angleDeg = aLow + (aHigh - aLow) * (xDiff - xLow) / (xHigh - xLow);
-        break;
-      }
-    }
-  }
+  const p1x = x1;
+  const p1y = y1;
+  const p1z = z1;
 
-  const tableDataResult = getTableDataForZAndAngle(z1, angleDeg);
-  const standardArea = tableDataResult.area;
-
-  const p3x = x1;
+  const p3x = x2;
   const p3y = 0;
-  const p3z = 0;
+  const p3z = z2;
 
-  const v1x = x2 - x1;
-  const v1y = y2 - y1;
-  const v1z = z2 - z1;
+  const dx = Math.abs(p3x - p1x);
+  const dy = Math.abs(p3y - p1y);
+  const dz = Math.abs(p3z - p1z);
 
-  const v2x = p3x - x1;
-  const v2y = p3y - y1;
-  const v2z = p3z - z1;
+  const horizontalDist = Math.sqrt(dx * dx + dy * dy);
+  let angleDegVal = 0.00;
+  if (dz > 0 || horizontalDist > 0) {
+    const rad = Math.atan2(horizontalDist, Math.max(dz, 1e-5));
+    angleDegVal = rad * (180 / Math.PI);
+  }
+  const angleDeg = Number(angleDegVal.toFixed(2));
 
-  const crossX = v1y * v2z - v1z * v2y;
-  const crossY = v1z * v2x - v1x * v2z;
-  const crossZ = v1x * v2y - v1y * v2x;
+  const p2x = x2;
+  const p2y = y2;
+  const p2z = z2;
 
-  const actualAreaMm2 = 0.5 * Math.sqrt(
+  const baX = p1x - p2x;
+  const baY = p1y - p2y;
+  const baZ = p1z - p2z;
+
+  const bcX = p3x - p2x;
+  const bcY = p3y - p2y;
+  const bcZ = p3z - p2z;
+
+  const crossX = baY * bcZ - baZ * bcY;
+  const crossY = baZ * bcX - baX * bcZ;
+  const crossZ = baX * bcY - baY * bcX;
+
+  const rawActualArea = 0.5 * Math.sqrt(
     crossX ** 2 +
     crossY ** 2 +
     crossZ ** 2
   );
+  const actualAreaMm2 = Math.ceil(rawActualArea);
+
+  const zReference = Math.abs(z1);
+  const standardArea = getTableDataForZAndAngle(zReference, angleDeg);
 
   let judgement = "設置可能";
-
-  // 上位フロー：角度オーバー時のY座標（110mm）による救済判定
-  if (tableDataResult.exceeded) {
-    if (y2 <= 110) {
-      judgement = "設置不可";
-    } else {
-      judgement = "設置可能";
-    }
-  }
-
-  if (judgement !== "設置不可") {
-    if (yDiff < 100) {
-      judgement = "設置不可";
-    }
-    if (y2 <= 100) {
-      judgement = "設置不可";
-    }
-    if (actualAreaMm2 < standardArea) {
-      judgement = "設置不可";
-    }
+  if (actualAreaMm2 < standardArea) {
+    judgement = "設置不可";
   }
 
   result.className =
@@ -688,7 +588,7 @@ function judgeInstallation() {
 
   result.innerHTML = `
     <div class="result-main">${judgement}</div>
-    <div class="result-detail">算出角度: ${angleDeg.toFixed(2)}° ／ 実測面積: ${actualAreaMm2.toFixed(1)} mm² (基準: ${standardArea} mm²)</div>
+    <div class="result-detail">算出角度: ${angleDeg.toFixed(2)}° ／ 実測面積: ${actualAreaMm2} mm² (基準: ${standardArea} mm²)</div>
   `;
 
   try {
@@ -716,7 +616,7 @@ function judgeInstallation() {
     saveStatus.textContent = "ブラウザにデータを保存しました";
     updateSavedCount();
   } catch (error) {
-    console.error(error);
+    console.error("保存エラー:", error);
     saveStatus.textContent = "保存に失敗しました。";
   }
 }
