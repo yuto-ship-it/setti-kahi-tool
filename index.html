@@ -498,11 +498,11 @@ function downloadCSV() {
     alert("保存されたデータがまだありません。");
     return;
   }
-  let csvContent = "\uFEFF" + "日時,ポジション1,X1,Y1,Z1,向き1,ポジション2,X2,Y2,Z2,向き2,基準面積,実測面積,角度,判定結果\n";
+  let csvContent = "\uFEFF" + "日時,ポジション1,X1,Y1,Z1,ポジション2,X2,Y2,Z2,向き2,基準面積,実測面積,角度,判定結果\n";
   savedList.forEach(item => {
     let row = [
       `"${item.timestamp}"`,
-      `"${item.position1}"`, item.x1, item.y1, item.z1, `"${item.direction1}"`,
+      `"${item.position1}"`, item.x1, item.y1, item.z1,
       `"${item.position2}"`, item.x2, item.y2, item.z2, `"${item.direction2}"`,
       item.standardArea, item.actualAreaMm2, item.angleDeg,
       `"${item.result}"`
@@ -576,7 +576,6 @@ function judgeInstallation() {
   const x1Val = getNumber("x1");
   const y1 = getNumber("y1");
   const z1 = getNumber("z1");
-  const direction1 = document.getElementById("direction1").value;
 
   const position2 = document.getElementById("position2").value;
   const x2Val = getNumber("x2");
@@ -593,7 +592,6 @@ function judgeInstallation() {
     position1 === "" ||
     position2 === "" ||
     coordinates.some(value => !Number.isFinite(value)) ||
-    direction1 === "" ||
     direction2 === ""
   ) {
     result.className = "error";
@@ -700,7 +698,6 @@ function judgeInstallation() {
       x1,
       y1,
       z1,
-      direction1,
       position2,
       x2,
       y2,
