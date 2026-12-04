@@ -251,7 +251,6 @@ button:disabled {
         <input id="z1" type="number" step="any" placeholder="mm" value="">
       </div>
 
-
     </div>
 
     <div class="image-area">
@@ -300,7 +299,6 @@ button:disabled {
         <select id="direction2">
           <option value="" selected>選択してください</option>
           <option value="後方（背面取付）">後方（背面取付）</option>
-
         </select>
       </div>
 
@@ -357,7 +355,7 @@ button:disabled {
 <div id="saveStatus"></div>
 
 <script>
-// Z軸ごとの角度と面積データマップ（180, 170, 160, 150, 140, 130, 120）
+// Z軸ごとの角度と面積データマップ
 const Z_ANGLE_AREA_DATA = {
   180: [
     { angle: 0.00, area: 26550 }, { angle: 1.59, area: 26550 }, { angle: 3.18, area: 26550 }, { angle: 4.76, area: 26550 },
@@ -482,7 +480,6 @@ const MAPPED_DATA = [
   { x: 240, angle: 59.87 }, { x: 245, angle: 60.52 }
 ];
 
-// ページ読み込み時に保存件数を更新
 document.addEventListener("DOMContentLoaded", () => {
   updateSavedCount();
 });
@@ -495,18 +492,13 @@ function updateSavedCount() {
   }
 }
 
-// 蓄積データをCSVにして一括ダウンロードする関数
 function downloadCSV() {
   let savedList = JSON.parse(localStorage.getItem("rangeHoodValidationData")) || [];
   if (savedList.length === 0) {
     alert("保存されたデータがまだありません。");
     return;
   }
-
-  // CSVのヘッダー行（文字化け防止のBOM付き）
   let csvContent = "\uFEFF" + "日時,ポジション1,X1,Y1,Z1,向き1,ポジション2,X2,Y2,Z2,向き2,基準面積,実測面積,角度,判定結果\n";
-
-  // データの行を生成
   savedList.forEach(item => {
     let row = [
       `"${item.timestamp}"`,
@@ -517,8 +509,6 @@ function downloadCSV() {
     ].join(",");
     csvContent += row + "\n";
   });
-
-  // ファイルとしてダウンロードさせる処理
   let blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
   let url = URL.createObjectURL(blob);
   let a = document.createElement("a");
@@ -529,14 +519,12 @@ function downloadCSV() {
   document.body.removeChild(a);
 }
 
-// 蓄積データをクリアする関数
 function clearSavedData() {
   let savedList = JSON.parse(localStorage.getItem("rangeHoodValidationData")) || [];
   if (savedList.length === 0) {
     alert("クリアする保存データはありません。");
     return;
   }
-
   if (confirm("保存されているすべての判定データを消去しますか？")) {
     localStorage.removeItem("rangeHoodValidationData");
     updateSavedCount();
@@ -552,11 +540,9 @@ function getNumber(id) {
   return val === "" ? NaN : Number(val);
 }
 
-// Z座標の1の位を切り捨てて対応するテーブルデータを取得する関数
 function getTableDataForZAndAngle(zVal, inputAngle) {
   const absZ = Math.abs(zVal);
   let targetZ = Math.floor(absZ / 10) * 10;
-
   if (targetZ > 180) targetZ = 180;
   if (targetZ < 120) targetZ = 120;
 
@@ -577,7 +563,6 @@ function getTableDataForZAndAngle(zVal, inputAngle) {
   for (let i = 0; i < angleAreaTable.length - 1; i++) {
     const lower = angleAreaTable[i];
     const upper = angleAreaTable[i + 1];
-
     if (inputAngle >= lower.angle && inputAngle <= upper.angle) {
       return { exceeded: false, area: upper.area };
     }
@@ -586,7 +571,7 @@ function getTableDataForZAndAngle(zVal, inputAngle) {
   return { exceeded: false, area: angleAreaTable[angleAreaTable.length - 1].area };
 }
 
-async function judgeInstallation() {
+function judgeInstallation() {
   const position1 = document.getElementById("position1").value;
   const x1Val = getNumber("x1");
   const y1 = getNumber("y1");
@@ -650,7 +635,6 @@ async function judgeInstallation() {
     }
   }
 
-  // Z座標の1の位を切り捨てて対応する基準面積・角度超過データを取得
   const tableDataResult = getTableDataForZAndAngle(z1, angleDeg);
   const standardArea = tableDataResult.area;
 
@@ -678,25 +662,22 @@ async function judgeInstallation() {
 
   let judgement = "設置可能";
 
-  // ステップ3：【上位フロー】角度オーバー時の特例チェック（Y座標による救済判定）
+  // 上位フロー：角度オーバー時のY座標（110mm）による救済判定
   if (tableDataResult.exceeded) {
     if (y2 <= 110) {
       judgement = "設置不可";
     } else {
-      judgement = "設置可能"; // 救済条件クリアにより後続へ（またはそのまま設置可能）
+      judgement = "設置可能";
     }
   }
 
-  // 角度オーバーで既に「設置不可」になっていない場合のみ、後続の基本チェックを実施
   if (judgement !== "設置不可") {
     if (yDiff < 100) {
       judgement = "設置不可";
     }
-
     if (y2 <= 100) {
       judgement = "設置不可";
     }
-
     if (actualAreaMm2 < standardArea) {
       judgement = "設置不可";
     }
@@ -712,7 +693,6 @@ async function judgeInstallation() {
     <div class="result-detail">算出角度: ${angleDeg.toFixed(2)}° ／ 実測面積: ${actualAreaMm2.toFixed(1)} mm² (基準: ${standardArea} mm²)</div>
   `;
 
-  // ローカルストレージへの保存処理
   try {
     const data = {
       timestamp: new Date().toLocaleString(),
@@ -742,6 +722,7 @@ async function judgeInstallation() {
     console.error(error);
     saveStatus.textContent = "保存に失敗しました。";
   }
-}</script>
+}
+</script>
 </body>
 </html>
