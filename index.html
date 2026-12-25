@@ -86,6 +86,7 @@ input[type="number"] {
 
 input {
   width: 200px;
+  max-width: 100%;
   padding: 8px;
   border: 1px solid #aaa;
   border-radius: 4px;
@@ -95,8 +96,9 @@ input {
 }
 
 select {
-  width: 140px;
-  padding: 6px 8px;
+  width: 200px;
+  max-width: 100%;
+  padding: 8px;
   border: 1px solid #777;
   border-radius: 4px;
   font-size: 14px;
@@ -144,6 +146,7 @@ button:hover {
 .result-detail {
   font-size: 16px;
   font-weight: normal;
+  line-height: 1.5;
 }
 
 .possible {
@@ -162,12 +165,130 @@ button:hover {
   font-size: 18px;
 }
 
+.data-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 15px;
+}
+
+.saved-count {
+  font-size: 12px;
+  color: #666;
+}
+
+.btn-csv {
+  width: auto;
+  padding: 8px 12px;
+  font-size: 13px;
+  background-color: #4CAF50;
+}
+
+.btn-csv:hover {
+  background-color: #3d8b40;
+}
+
+.btn-clear {
+  width: auto;
+  padding: 8px 10px;
+  font-size: 12px;
+  background-color: #d9534f;
+}
+
+.btn-clear:hover {
+  background-color: #b52b27;
+}
+
 #saveStatus {
   min-height: 24px;
   margin-top: 10px;
   color: #555;
   text-align: center;
   font-size: 14px;
+}
+
+/* SP（スマートフォン・タブレット）向けレイアウト調整 */
+@media (max-width: 768px) {
+  body {
+    margin: 0 auto;
+    padding: 12px;
+  }
+
+  h1 {
+    font-size: 20px;
+    margin-bottom: 14px;
+  }
+
+  .point {
+    padding: 12px;
+  }
+
+  .point h2 {
+    font-size: 16px;
+    margin-bottom: 12px;
+  }
+
+  .point-content {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* SPでは参考図を上部に表示して見比べやすくする */
+  .image-area {
+    width: 100%;
+    order: -1;
+  }
+
+  .input-area {
+    width: 100%;
+  }
+
+  .input-row {
+    flex-direction: column;
+    align-items: flex-start;
+    margin: 10px 0;
+  }
+
+  .input-row label {
+    width: 100%;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 4px;
+  }
+
+  /* iOSでの自動ズーム防止のためフォントサイズを16pxに設定 */
+  input,
+  select {
+    width: 100%;
+    font-size: 16px;
+    padding: 10px;
+  }
+
+  .result-main {
+    font-size: 22px;
+  }
+
+  .result-detail {
+    font-size: 14px;
+  }
+
+  .data-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .saved-count {
+    text-align: right;
+  }
+
+  .btn-csv,
+  .btn-clear {
+    width: 100%;
+    padding: 10px;
+    font-size: 14px;
+  }
 }
 </style>
 </head>
@@ -263,18 +384,14 @@ button:hover {
   座標と向きを入力してください
 </div>
 
-<div style="display: flex; justify-content: flex-end; align-items: flex-start; margin-top: 15px;">
-  <div style="text-align: right;">
-    <div style="margin-bottom: 4px; display: flex; align-items: center; justify-content: flex-end; gap: 8px;">
-      <span id="savedCount" style="font-size: 12px; color: #666;">（保存済み件数: 0件）</span>
-      <button type="button" onclick="downloadCSV()" style="width: auto; padding: 6px 12px; font-size: 13px; background-color: #4CAF50;">
-        蓄積データをCSVでダウンロード
-      </button>
-      <button type="button" onclick="clearSavedData()" style="width: auto; padding: 6px 10px; font-size: 12px; background-color: #d9534f;">
-        蓄積データをクリア
-      </button>
-    </div>
-  </div>
+<div class="data-actions">
+  <span id="savedCount" class="saved-count">（保存済み件数: 0件）</span>
+  <button type="button" class="btn-csv" onclick="downloadCSV()">
+    蓄積データをCSVでダウンロード
+  </button>
+  <button type="button" class="btn-clear" onclick="clearSavedData()">
+    蓄積データをクリア
+  </button>
 </div>
 
 <div id="saveStatus"></div>
